@@ -1,0 +1,70 @@
+import AppKit
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var panelController: FileListPanelController!
+    private var settingsController: SettingsWindowController?
+    private let store = FolderSettingsStore.shared
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.registerServicesMenuSendTypes([.fileURL], returnTypes: [])
+
+        panelController = FileListPanelController(rootFolderURL: store.rootFolderURL)
+        setupMainMenu()
+        updateDockTileIcon()
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panelController.toggle()
+        return false
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.hasDirectoryPath {
+            store.setRootFolder(url)
+            panelController.rootFolderURL = store.rootFolderURL
+            updateDockTileIcon()
+            panelController.show()
+            break
+        }
+    }
+
+    private func setupMainMenu() {
+        let mainMenu = NSMenu()
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+
+        let appMenu = NSMenu()
+        appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Dock Folder", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenuItem.submenu = appMenu
+        NSApp.mainMenu = mainMenu
+    }
+
+  @objc private func openSettings() {
+        if settingsController == nil {
+            settingsController = SettingsWindowController { [weak self] url in
+                guard let self else { return }
+                self.panelController.rootFolderURL = url
+                self.updateDockTileIcon()
+            }
+        }
+        settingsController?.showWindow(nil)
+        settingsController?.window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func updateDockTileIcon() {
+        let path = store.rootFolderURL.path
+        let icon = NSWorkspace.shared.icon(forFile: path)
+        NSApp.applicationIconImage = icon
+        if let tile = NSApp.dockTile.contentView {
+            tile.subviews.forEach { $0.removeFromSuperview() }
+        }
+        let imageView = NSImageView(frame: NSRect(x: 0, y: 0, width: 128, height: 128))
+        imageView.image = icon
+        imageView.imageScaling = .scaleProportionallyUpOrDown
+        NSApp.dockTile.contentView = imageView
+        NSApp.dockTile.display()
+    }
+}

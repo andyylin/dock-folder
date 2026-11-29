@@ -1,0 +1,206 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		00000000000000000000001D /* DockFolderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001C /* DockFolderApp.swift */; };
+		00000000000000000000001F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001E /* AppDelegate.swift */; };
+		000000000000000000000021 /* FolderSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000020 /* FolderSettingsStore.swift */; };
+		000000000000000000000023 /* FileListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000022 /* FileListItem.swift */; };
+		000000000000000000000025 /* DirectoryMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000024 /* DirectoryMonitor.swift */; };
+		000000000000000000000027 /* FileOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000026 /* FileOperations.swift */; };
+		000000000000000000000029 /* ServicesMenuRequestor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000028 /* ServicesMenuRequestor.swift */; };
+		00000000000000000000002B /* FileContextMenuBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002A /* FileContextMenuBuilder.swift */; };
+		00000000000000000000002D /* FileListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002C /* FileListViewController.swift */; };
+		00000000000000000000002F /* FileListPanelController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000002E /* FileListPanelController.swift */; };
+		000000000000000000000031 /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000030 /* SettingsWindowController.swift */; };
+		000000000000000000000033 /* FileListTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000032 /* FileListTableView.swift */; };
+		000000000000000000000036 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000019 /* Assets.xcassets */; };
+		000000000000000000000035 /* FileContextMenuBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000034 /* FileContextMenuBuilderTests.swift */; };
+		000000000000000000000037 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B /* Quartz.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000008 /* Dock Folder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Dock Folder.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000009 /* DockFolderTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DockFolderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000001C /* DockFolderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFolderApp.swift; sourceTree = "<group>"; };
+		00000000000000000000001E /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		000000000000000000000020 /* FolderSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSettingsStore.swift; sourceTree = "<group>"; };
+		000000000000000000000022 /* FileListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListItem.swift; sourceTree = "<group>"; };
+		000000000000000000000024 /* DirectoryMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectoryMonitor.swift; sourceTree = "<group>"; };
+		000000000000000000000026 /* FileOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileOperations.swift; sourceTree = "<group>"; };
+		000000000000000000000028 /* ServicesMenuRequestor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesMenuRequestor.swift; sourceTree = "<group>"; };
+		00000000000000000000002A /* FileContextMenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileContextMenuBuilder.swift; sourceTree = "<group>"; };
+		00000000000000000000002C /* FileListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListViewController.swift; sourceTree = "<group>"; };
+		00000000000000000000002E /* FileListPanelController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListPanelController.swift; sourceTree = "<group>"; };
+		000000000000000000000030 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
+		000000000000000000000032 /* FileListTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileListTableView.swift; sourceTree = "<group>"; };
+		000000000000000000000034 /* FileContextMenuBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileContextMenuBuilderTests.swift; sourceTree = "<group>"; };
+		000000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		000000000000000000000019 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		00000000000000000000001B /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00000000000000000000000D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+				000000000000000000000037 /* Quartz.framework in Frameworks */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000003); sourceTree = "<group>"; };
+		000000000000000000000003 /* Products */ = { isa = PBXGroup; children = (000000000000000000000008, 000000000000000000000009); name = Products; sourceTree = "<group>"; };
+		000000000000000000000004 /* DockFolder */ = { isa = PBXGroup; children = (000000000000000000000018, 000000000000000000000019, 00000000000000000000001C, 00000000000000000000001E, 000000000000000000000020, 000000000000000000000022, 000000000000000000000024, 000000000000000000000026, 000000000000000000000028, 00000000000000000000002A, 00000000000000000000002C, 00000000000000000000002E, 000000000000000000000030, 000000000000000000000032); path = DockFolder; sourceTree = "<group>"; };
+		000000000000000000000005 /* DockFolderTests */ = { isa = PBXGroup; children = (000000000000000000000034); path = DockFolderTests; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000006 /* Dock Folder */ = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000010; buildPhases = (00000000000000000000000A, 00000000000000000000000D, 00000000000000000000000C); buildRules = (); dependencies = (); name = "Dock Folder"; productName = DockFolder; productReference = 000000000000000000000008; productType = "com.apple.product-type.application"; };
+		000000000000000000000007 /* DockFolderTests */ = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000011; buildPhases = (00000000000000000000000B); buildRules = (); dependencies = (00000000000000000000000E); name = DockFolderTests; productName = DockFolderTests; productReference = 000000000000000000000009; productType = "com.apple.product-type.bundle.unit-test"; };
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500;
+				TargetAttributes = { 000000000000000000000006 = { CreatedOnToolsVersion = 15.0; }; 000000000000000000000007 = { CreatedOnToolsVersion = 15.0; TestTargetID = 000000000000000000000006; }; }; };
+			buildConfigurationList = 00000000000000000000000F; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base);
+			mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000006, 000000000000000000000007);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000000C /* Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000036); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00000000000000000000000A /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001D, 00000000000000000000001F, 000000000000000000000021, 000000000000000000000023, 000000000000000000000025, 000000000000000000000027, 000000000000000000000029, 00000000000000000000002B, 00000000000000000000002D, 00000000000000000000002F, 000000000000000000000031, 000000000000000000000033); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000B /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000035); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		00000000000000000000001A = { isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 000000000000000000000006; remoteInfo = DockFolder; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		00000000000000000000000E = { isa = PBXTargetDependency; target = 000000000000000000000006; targetProxy = 00000000000000000000001A; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		000000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		000000000000000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DockFolder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andyylin.dockfolder;
+				PRODUCT_MODULE_NAME = DockFolder;
+				PRODUCT_NAME = "Dock Folder";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+			};
+			name = Debug;
+		};
+		000000000000000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DockFolder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andyylin.dockfolder;
+				PRODUCT_MODULE_NAME = DockFolder;
+				PRODUCT_NAME = "Dock Folder";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+			};
+			name = Release;
+		};
+		000000000000000000000016 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andyylin.dockfolder.tests;
+				PRODUCT_NAME = $(TARGET_NAME);
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dock Folder.app/Contents/MacOS/Dock Folder";
+			};
+			name = Debug;
+		};
+		000000000000000000000017 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.andyylin.dockfolder.tests;
+				PRODUCT_NAME = $(TARGET_NAME);
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Dock Folder.app/Contents/MacOS/Dock Folder";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+		00000000000000000000000F /* Build configuration list for PBXProject "DockFolder" */ = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000012 /* Debug */, 000000000000000000000013 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000010 /* Build configuration list for PBXProject "Dock Folder" */ = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000014 /* Debug */, 000000000000000000000015 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		000000000000000000000011 /* Build configuration list for PBXProject "DockFolderTests" */ = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000016 /* Debug */, 000000000000000000000017 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000001 /* Project object */;
+}

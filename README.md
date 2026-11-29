@@ -1,2 +1,43 @@
-# dock-folder
-Mac app that puts a folder on the Dock with a full right-click menu.
+# Dock Folder
+
+Dock Folder is a small native macOS app that puts one folder on your Dock. Click the icon and a list of that folder’s contents appears just above the Dock. Click the icon again, or click outside the list, and it hides. The list is drawn by the app — not Apple’s Dock stack fan.
+
+The default folder is your **Downloads** folder. You can pick another folder in **Dock Folder → Settings** (⌘,) or by dragging a folder onto the Dock icon. The app remembers your choice.
+
+Right-click or Control-click files in the list for a full shortcut menu: Open, Open With, Quick Look, Show in Finder, Get Info, Rename, Copy, Duplicate, Make Alias, Compress, Share, Tags, Move to Trash, and system Services. Click a file to open it; click a folder to browse inside the list (with a Back control). Return opens the selection.
+
+## Requirements
+
+- macOS 14 or later
+- Apple silicon or Intel Mac
+- Xcode 15 or later (to build)
+
+## Open the project
+
+1. Clone this repository.
+2. Open `DockFolder.xcodeproj` in Xcode.
+
+## Build and run
+
+1. Select the **Dock Folder** scheme.
+2. Choose **My Mac** as the run destination.
+3. Press **⌘R** to build and run.
+
+The app appears in the Dock. Its icon reflects the folder you chose.
+
+## Keep it in the Dock
+
+After building, drag **Dock Folder.app** from the Xcode Products folder (or **Derived Data**) to the Dock if you want a persistent shortcut separate from the Xcode run. While developing, running from Xcode is usually enough.
+
+## Change the folder
+
+- **Settings:** **Dock Folder → Settings…** (⌘,) and click **Choose Folder…**, or **Use Downloads**.
+- **Drag and drop:** Drop a folder onto the Dock Folder icon in the Dock.
+
+## Tests
+
+In Xcode, press **⌘U** to run unit tests. Tests cover the file shortcut menu titles and that **Rename** is disabled when two files are selected.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

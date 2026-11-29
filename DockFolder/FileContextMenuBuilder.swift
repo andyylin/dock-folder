@@ -144,9 +144,7 @@ final class FileContextMenuBuilder: NSObject {
             let sub = NSMenuItem(title: service.title, action: #selector(handleShare(_:)), keyEquivalent: "")
             sub.target = self
             sub.representedObject = MenuPayload(urls: urls, service: service)
-            if let image = service.image {
-                sub.image = image
-            }
+            sub.image = service.image
             submenu.addItem(sub)
         }
         if submenu.items.isEmpty {

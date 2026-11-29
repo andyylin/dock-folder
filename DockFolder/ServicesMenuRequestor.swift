@@ -14,8 +14,9 @@ final class ServicesMenuRequestor: NSObject, NSServicesMenuRequestor {
         if types.contains(.fileURL) {
             return pboard.writeObjects(fileURLs as [NSURL])
         }
-        if types.contains(.filenames) {
-            return pboard.setPropertyList(fileURLs.map(\.path), forType: .filenames)
+        let filenames = NSPasteboard.PasteboardType("NSFilenamesPboardType")
+        if types.contains(filenames) {
+            return pboard.setPropertyList(fileURLs.map(\.path), forType: filenames)
         }
         return false
     }

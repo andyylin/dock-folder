@@ -1,7 +1,11 @@
 import AppKit
 import Quartz
 
-final class FileListViewController: NSViewController, FileContextMenuDelegate, NSTableViewDataSource, NSTableViewDelegate {
+final class ClickOutsideGate {
+    var openingFinished = false
+}
+
+final class FileListViewController: NSViewController, FileContextMenuDelegate, NSTableViewDataSource, NSTableViewDelegate, NSCollectionViewDataSource, NSCollectionViewDelegate {
     var rootFolderURL: URL { didSet { clampCurrentToRoot() } }
     private(set) var currentFolderURL: URL
     private var items: [FileListItem] = []
@@ -16,6 +20,12 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     private let emptyLabel = NSTextField(labelWithString: "This folder is empty.")
 
     var onDismiss: (() -> Void)?
+    var onLayoutChange: (() -> Void)?
+
+    private let viewSwitcher = NSSegmentedControl(labels: ["List", "Icons", "Thumbnails"], trackingMode: .selectOne, target: nil, action: nil)
+    private let gridView = FileGridCollectionView()
+    private let gridScrollView = NSScrollView()
+    private let gridLayout = NSCollectionViewFlowLayout()
 
     init(rootFolderURL: URL) {
         self.rootFolderURL = rootFolderURL.standardizedFileURL
@@ -30,6 +40,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     }
 
     override func loadView() {
+        DockFolderTrace.log("loadView enter")
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: 420))
         self.view = container
 
@@ -41,6 +52,12 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         headerLabel.font = .boldSystemFont(ofSize: 13)
         headerLabel.lineBreakMode = .byTruncatingMiddle
         headerLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        viewSwitcher.target = self
+        viewSwitcher.action = #selector(viewModeChanged(_:))
+        viewSwitcher.segmentStyle = .rounded
+        viewSwitcher.translatesAutoresizingMaskIntoConstraints = false
+        selectSwitcherSegment(FolderSettingsStore.shared.viewMode)
 
         tableView.menuProvider = self
         tableView.headerView = nil
@@ -62,13 +79,32 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         scrollView.autohidesScrollers = true
         scrollView.translatesAutoresizingMaskIntoConstraints = false
 
+        gridLayout.minimumInteritemSpacing = 8
+        gridLayout.minimumLineSpacing = 8
+        gridLayout.sectionInset = NSEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        gridLayout.itemSize = FolderViewMode.icons.itemSize
+        gridView.collectionViewLayout = gridLayout
+        gridView.dataSource = self
+        gridView.delegate = self
+        gridView.menuProvider = self
+        gridView.isSelectable = true
+        gridView.allowsMultipleSelection = true
+        gridView.backgroundColors = [.clear]
+        gridView.register(FileGridItem.self, forItemWithIdentifier: FileGridItem.reuseID)
+        gridScrollView.documentView = gridView
+        gridScrollView.hasVerticalScroller = true
+        gridScrollView.autohidesScrollers = true
+        gridScrollView.translatesAutoresizingMaskIntoConstraints = false
+
         emptyLabel.alignment = .center
         emptyLabel.textColor = .secondaryLabelColor
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
 
         container.addSubview(backButton)
         container.addSubview(headerLabel)
+        container.addSubview(viewSwitcher)
         container.addSubview(scrollView)
+        container.addSubview(gridScrollView)
         container.addSubview(emptyLabel)
 
         NSLayoutConstraint.activate([
@@ -77,15 +113,23 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
             headerLabel.centerYAnchor.constraint(equalTo: backButton.centerYAnchor),
             headerLabel.leadingAnchor.constraint(equalTo: backButton.trailingAnchor, constant: 12),
             headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
-            scrollView.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 8),
+            viewSwitcher.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 8),
+            viewSwitcher.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 10),
+            viewSwitcher.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
+            scrollView.topAnchor.constraint(equalTo: viewSwitcher.bottomAnchor, constant: 8),
             scrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            gridScrollView.topAnchor.constraint(equalTo: scrollView.topAnchor),
+            gridScrollView.leadingAnchor.constraint(equalTo: scrollView.leadingAnchor),
+            gridScrollView.trailingAnchor.constraint(equalTo: scrollView.trailingAnchor),
+            gridScrollView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: scrollView.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
         ])
 
-        reloadDirectory()
+        applyViewMode()
+        DockFolderTrace.log("loadView exit")
     }
 
     func refreshRootIfNeeded() {
@@ -95,13 +139,24 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
     func beginClickOutsideMonitoring(for panel: NSPanel) {
         endClickOutsideMonitoring()
-        clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self, weak panel] event in
+        let gate = ClickOutsideGate()
+        gate.openingFinished = NSEvent.pressedMouseButtons == 0
+        let shownAt = Date()
+        clickOutsideMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .leftMouseUp, .rightMouseUp]
+        ) { [weak self, weak panel] event in
             guard let self, let panel, panel.isVisible else { return }
-            let screenPoint = event.locationInWindow
-            let frame = panel.frame
-            if !frame.contains(NSEvent.mouseLocation) {
-                self.onDismiss?()
+            let isUp = event.type == .leftMouseUp || event.type == .rightMouseUp
+            if isUp {
+                gate.openingFinished = true
+                return
             }
+            if panel.frame.contains(NSEvent.mouseLocation) { return }
+            if DockIconLocator.isOwnIconClick(NSEvent.mouseLocation, panelFrame: panel.frame) { return }
+            let pastOpeningClick = Date().timeIntervalSince(shownAt) > 0.35 && gate.openingFinished
+            guard pastOpeningClick else { return }
+            DockFolderTrace.log("click-outside mouse=\(NSEvent.mouseLocation) frame=\(panel.frame)")
+            self.onDismiss?()
         }
     }
 
@@ -142,23 +197,89 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     }
 
     private func reloadDirectory() {
+        DockFolderTrace.log("reload \(currentFolderURL.path)")
         monitor?.stop()
-        items = FileListSorter.sortedItems(in: currentFolderURL)
-        emptyLabel.isHidden = !items.isEmpty
-        tableView.reloadData()
-        updateBackButton()
-
-        monitor = DirectoryMonitor(url: currentFolderURL)
-        monitor?.onChange = { [weak self] in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-                self?.reloadDirectory()
+        monitor = nil
+        let url = currentFolderURL
+        emptyLabel.stringValue = "Loading..."
+        emptyLabel.isHidden = false
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let found = FileListSorter.sortedItems(in: url)
+            DispatchQueue.main.async {
+                guard let self, self.currentFolderURL.standardizedFileURL == url.standardizedFileURL else { return }
+                self.items = found
+                self.emptyLabel.stringValue = "This folder is empty."
+                self.emptyLabel.isHidden = !found.isEmpty
+                self.tableView.reloadData()
+                self.gridView.reloadData()
+                self.updateBackButton()
+                let watcher = DirectoryMonitor(url: url)
+                watcher.onChange = { [weak self] in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                        self?.reloadDirectory()
+                    }
+                }
+                watcher.start()
+                self.monitor = watcher
+                DockFolderTrace.log("reload done \(found.count)")
             }
         }
-        monitor?.start()
+    }
+
+    var preferredPanelSize: NSSize {
+        FolderSettingsStore.shared.viewMode.panelSize
+    }
+
+    @objc private func viewModeChanged(_ sender: NSSegmentedControl) {
+        let mode: FolderViewMode
+        switch sender.selectedSegment {
+        case 1:
+            mode = .icons
+        case 2:
+            mode = .thumbnails
+        default:
+            mode = .list
+        }
+        FolderSettingsStore.shared.viewMode = mode
+        applyViewMode()
+        onLayoutChange?()
+    }
+
+    private func selectSwitcherSegment(_ mode: FolderViewMode) {
+        switch mode {
+        case .list:
+            viewSwitcher.selectedSegment = 0
+        case .icons:
+            viewSwitcher.selectedSegment = 1
+        case .thumbnails:
+            viewSwitcher.selectedSegment = 2
+        }
+    }
+
+    private func applyViewMode() {
+        let mode = FolderSettingsStore.shared.viewMode
+        selectSwitcherSegment(mode)
+        let showList = mode == .list
+        scrollView.isHidden = !showList
+        gridScrollView.isHidden = showList
+        let size = showList ? FolderViewMode.icons.itemSize : mode.itemSize
+        if size.width > 0, size.height > 0 {
+            gridLayout.itemSize = size
+        }
+        if !showList, gridView.window != nil {
+            gridLayout.invalidateLayout()
+        }
     }
 
     private func selectedURLs() -> [URL] {
-        tableView.selectedRowIndexes.map { items[$0].url }
+        if FolderSettingsStore.shared.viewMode == .list {
+            return tableView.selectedRowIndexes.compactMap { index in
+                items.indices.contains(index) ? items[index].url : nil
+            }
+        }
+        return gridView.selectionIndexPaths.sorted { $0.item < $1.item }.compactMap { path in
+            items.indices.contains(path.item) ? items[path.item].url : nil
+        }
     }
 
     @objc private func rowClicked(_ sender: Any?) {
@@ -269,6 +390,39 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     }
 
     func tableView(_ tableView: NSTableView, didClick tableColumn: NSTableColumn) {}
+
+    func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int) -> Int {
+        items.count
+    }
+
+    func collectionView(_ collectionView: NSCollectionView, itemForRepresentedObjectAt indexPath: IndexPath) -> NSCollectionViewItem {
+        let raw = collectionView.makeItem(withIdentifier: FileGridItem.reuseID, for: indexPath)
+        let item = items[indexPath.item]
+        raw.representedObject = item.url
+        if let gridItem = raw as? FileGridItem {
+            gridItem.show(item: item, mode: FolderSettingsStore.shared.viewMode)
+        }
+        return raw
+    }
+
+    func collectionView(_ collectionView: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {
+        guard indexPaths.count == 1, let indexPath = indexPaths.first else { return }
+        guard let event = NSApp.currentEvent else { return }
+        if event.type == .rightMouseDown || event.type == .rightMouseUp { return }
+        if event.modifierFlags.contains(.command) || event.modifierFlags.contains(.shift) { return }
+        openItem(at: indexPath.item)
+    }
+
+    private func openItem(at index: Int) {
+        guard items.indices.contains(index) else { return }
+        let item = items[index]
+        if item.isDirectory {
+            currentFolderURL = item.url
+            reloadDirectory()
+        } else {
+            FileOperations.openDefault(url: item.url)
+        }
+    }
 
     // MARK: - Inline rename
 

@@ -8,9 +8,21 @@ Right-click or Control-click files in the list for a full shortcut menu: Open, O
 
 ## Requirements
 
-- macOS 14 or later
-- Apple silicon or Intel Mac
-- Xcode 15 or later (to build)
+- macOS 26 or later
+- Apple silicon
+- Xcode is optional. The install script builds with the Command Line Tools.
+
+## Install
+
+```bash
+git clone https://github.com/andyylin/dock-folder.git
+cd dock-folder
+bash scripts/install-mac.sh
+```
+
+That replaces `~/Applications/Dock Folder.app`. It does not add a second Dock icon.
+
+Andy's Mac checks this repo every few minutes and installs `main` when it moves. Pull requests do not install until they are merged.
 
 ## Open the project
 

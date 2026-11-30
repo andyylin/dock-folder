@@ -6,8 +6,19 @@ final class FolderSettingsStore {
 
     private let bookmarkKey = "com.andyylin.dockfolder.rootBookmark"
     private let pathFallbackKey = "com.andyylin.dockfolder.rootPath"
+    private let viewModeKey = "com.andyylin.dockfolder.viewMode"
 
     private init() {}
+
+    var viewMode: FolderViewMode {
+        get {
+            let raw = UserDefaults.standard.string(forKey: viewModeKey) ?? FolderViewMode.list.rawValue
+            return FolderViewMode(rawValue: raw) ?? .list
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: viewModeKey)
+        }
+    }
 
     var rootFolderURL: URL {
         if let url = resolvedBookmarkURL() {

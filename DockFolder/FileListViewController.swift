@@ -15,6 +15,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
     private let backButton = NSButton(title: "Back", target: nil, action: nil)
     private let headerLabel = NSTextField(labelWithString: "")
+    private let sortButton = NSButton(title: "Sort", target: nil, action: nil)
     private let tableView = FileListTableView()
     private let scrollView = NSScrollView()
     private let emptyLabel = NSTextField(labelWithString: "This folder is empty.")
@@ -52,6 +53,13 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         headerLabel.font = .boldSystemFont(ofSize: 13)
         headerLabel.lineBreakMode = .byTruncatingMiddle
         headerLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        sortButton.bezelStyle = .rounded
+        sortButton.target = self
+        sortButton.action = #selector(showSortMenu(_:))
+        sortButton.translatesAutoresizingMaskIntoConstraints = false
+        sortButton.setContentHuggingPriority(.required, for: .horizontal)
+        sortButton.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         viewSwitcher.target = self
         viewSwitcher.action = #selector(viewModeChanged(_:))
@@ -102,6 +110,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
         container.addSubview(backButton)
         container.addSubview(headerLabel)
+        container.addSubview(sortButton)
         container.addSubview(viewSwitcher)
         container.addSubview(scrollView)
         container.addSubview(gridScrollView)
@@ -112,7 +121,9 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
             backButton.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 10),
             headerLabel.centerYAnchor.constraint(equalTo: backButton.centerYAnchor),
             headerLabel.leadingAnchor.constraint(equalTo: backButton.trailingAnchor, constant: 12),
-            headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
+            headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: sortButton.leadingAnchor, constant: -8),
+            sortButton.centerYAnchor.constraint(equalTo: backButton.centerYAnchor),
+            sortButton.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -10),
             viewSwitcher.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 8),
             viewSwitcher.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 10),
             viewSwitcher.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
@@ -203,8 +214,11 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         let url = currentFolderURL
         emptyLabel.stringValue = "Loading..."
         emptyLabel.isHidden = false
+        let store = FolderSettingsStore.shared
+        let criterion = store.sortCriterion
+        let direction = store.sortDirection
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let found = FileListSorter.sortedItems(in: url)
+            let found = FileListSorter.sortedItems(in: url, criterion: criterion, direction: direction)
             DispatchQueue.main.async {
                 guard let self, self.currentFolderURL.standardizedFileURL == url.standardizedFileURL else { return }
                 self.items = found
@@ -228,6 +242,60 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
     var preferredPanelSize: NSSize {
         FolderSettingsStore.shared.viewMode.panelSize
+    }
+
+    @objc private func showSortMenu(_ sender: NSButton) {
+        let menu = buildSortMenu()
+        let location = NSPoint(x: sender.bounds.midX, y: sender.bounds.minY)
+        menu.popUp(positioning: nil, at: location, in: sender)
+    }
+
+    private func buildSortMenu() -> NSMenu {
+        let menu = NSMenu()
+        let store = FolderSettingsStore.shared
+        let criterion = store.sortCriterion
+        let direction = store.sortDirection
+
+        for (index, option) in FileSortCriterion.allCases.enumerated() {
+            let item = NSMenuItem(title: option.menuTitle, action: #selector(sortCriterionChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = index
+            item.state = option == criterion ? .on : .off
+            menu.addItem(item)
+        }
+
+        menu.addItem(.separator())
+
+        let ascendingItem = NSMenuItem(title: FileSortDirection.ascending.menuTitle, action: #selector(sortDirectionChosen(_:)), keyEquivalent: "")
+        ascendingItem.target = self
+        ascendingItem.tag = 0
+        ascendingItem.state = direction == .ascending ? .on : .off
+        menu.addItem(ascendingItem)
+
+        let descendingItem = NSMenuItem(title: FileSortDirection.descending.menuTitle, action: #selector(sortDirectionChosen(_:)), keyEquivalent: "")
+        descendingItem.target = self
+        descendingItem.tag = 1
+        descendingItem.state = direction == .descending ? .on : .off
+        menu.addItem(descendingItem)
+
+        return menu
+    }
+
+    @objc private func sortCriterionChosen(_ sender: NSMenuItem) {
+        guard FileSortCriterion.allCases.indices.contains(sender.tag) else { return }
+        let chosen = FileSortCriterion.allCases[sender.tag]
+        let store = FolderSettingsStore.shared
+        guard chosen != store.sortCriterion else { return }
+        store.sortCriterion = chosen
+        reloadDirectory()
+    }
+
+    @objc private func sortDirectionChosen(_ sender: NSMenuItem) {
+        let chosen: FileSortDirection = sender.tag == 1 ? .descending : .ascending
+        let store = FolderSettingsStore.shared
+        guard chosen != store.sortDirection else { return }
+        store.sortDirection = chosen
+        reloadDirectory()
     }
 
     @objc private func viewModeChanged(_ sender: NSSegmentedControl) {

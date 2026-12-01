@@ -1,13 +1,18 @@
 import AppKit
 
-final class SettingsWindowController: NSWindowController {
+final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let store = FolderSettingsStore.shared
     private let pathLabel = NSTextField(labelWithString: "")
+    private let sortHeading = NSTextField(labelWithString: "Sort")
+    private let sortKeyPopup = NSPopUpButton()
+    private let sortDirectionPopup = NSPopUpButton()
+    private var displayedSortMode: FolderViewMode?
     private var onFolderChanged: ((URL) -> Void)?
+    private var onSortChanged: ((FolderViewMode) -> Void)?
 
-    convenience init(onFolderChanged: @escaping (URL) -> Void) {
+    convenience init(onFolderChanged: @escaping (URL) -> Void, onSortChanged: @escaping (FolderViewMode) -> Void) {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 440, height: 160),
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -15,8 +20,11 @@ final class SettingsWindowController: NSWindowController {
         window.title = "Dock Folder Settings"
         self.init(window: window)
         self.onFolderChanged = onFolderChanged
+        self.onSortChanged = onSortChanged
+        window.delegate = self
         setupContent()
         updatePathLabel()
+        refreshFromStore()
     }
 
     private func setupContent() {
@@ -35,10 +43,17 @@ final class SettingsWindowController: NSWindowController {
         let useDownloads = NSButton(title: "Use Downloads", target: self, action: #selector(useDownloads))
         useDownloads.translatesAutoresizingMaskIntoConstraints = false
 
+        sortHeading.font = .boldSystemFont(ofSize: 13)
+        sortHeading.translatesAutoresizingMaskIntoConstraints = false
+        fillSortPopups()
+
         content.addSubview(title)
         content.addSubview(pathLabel)
         content.addSubview(chooseButton)
         content.addSubview(useDownloads)
+        content.addSubview(sortHeading)
+        content.addSubview(sortKeyPopup)
+        content.addSubview(sortDirectionPopup)
 
         NSLayoutConstraint.activate([
             title.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
@@ -51,7 +66,66 @@ final class SettingsWindowController: NSWindowController {
             chooseButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             useDownloads.centerYAnchor.constraint(equalTo: chooseButton.centerYAnchor),
             useDownloads.leadingAnchor.constraint(equalTo: chooseButton.trailingAnchor, constant: 12),
+            sortHeading.topAnchor.constraint(equalTo: chooseButton.bottomAnchor, constant: 20),
+            sortHeading.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            sortHeading.trailingAnchor.constraint(equalTo: title.trailingAnchor),
+            sortKeyPopup.topAnchor.constraint(equalTo: sortHeading.bottomAnchor, constant: 8),
+            sortKeyPopup.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            sortDirectionPopup.centerYAnchor.constraint(equalTo: sortKeyPopup.centerYAnchor),
+            sortDirectionPopup.leadingAnchor.constraint(equalTo: sortKeyPopup.trailingAnchor, constant: 12),
+            sortDirectionPopup.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
         ])
+    }
+
+    private func fillSortPopups() {
+        sortKeyPopup.translatesAutoresizingMaskIntoConstraints = false
+        sortKeyPopup.setContentHuggingPriority(.required, for: .horizontal)
+        for key in FileSortKey.allCases {
+            sortKeyPopup.addItem(withTitle: key.title)
+            sortKeyPopup.lastItem?.tag = key.menuTag
+        }
+        sortKeyPopup.target = self
+        sortKeyPopup.action = #selector(sortPopupChanged(_:))
+
+        sortDirectionPopup.translatesAutoresizingMaskIntoConstraints = false
+        sortDirectionPopup.setContentHuggingPriority(.required, for: .horizontal)
+        for direction in FileSortDirection.allCases {
+            sortDirectionPopup.addItem(withTitle: direction.title)
+            sortDirectionPopup.lastItem?.tag = direction.menuTag
+        }
+        sortDirectionPopup.target = self
+        sortDirectionPopup.action = #selector(sortPopupChanged(_:))
+    }
+
+    func refreshFromStore() {
+        let mode = store.viewMode
+        displayedSortMode = mode
+        sortHeading.stringValue = "Sort for \(viewModeTitle(mode))"
+        let method = store.sortMethod(for: mode)
+        sortKeyPopup.selectItem(withTag: method.key.menuTag)
+        sortDirectionPopup.selectItem(withTag: method.direction.menuTag)
+    }
+
+    private func viewModeTitle(_ mode: FolderViewMode) -> String {
+        switch mode {
+        case .list:
+            return "List"
+        case .icons:
+            return "Icons"
+        case .thumbnails:
+            return "Thumbnails"
+        }
+    }
+
+    override func showWindow(_ sender: Any?) {
+        updatePathLabel()
+        refreshFromStore()
+        super.showWindow(sender)
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        updatePathLabel()
+        refreshFromStore()
     }
 
     private func updatePathLabel() {
@@ -80,5 +154,13 @@ final class SettingsWindowController: NSWindowController {
         store.setRootFolder(url)
         updatePathLabel()
         onFolderChanged?(url)
+    }
+
+    @objc private func sortPopupChanged(_ sender: NSPopUpButton) {
+        guard let mode = displayedSortMode,
+              let key = FileSortKey(menuTag: sortKeyPopup.selectedTag()),
+              let direction = FileSortDirection(menuTag: sortDirectionPopup.selectedTag()) else { return }
+        store.setSortMethod(FileSortMethod(key: key, direction: direction), for: mode)
+        onSortChanged?(mode)
     }
 }

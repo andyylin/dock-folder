@@ -4,27 +4,46 @@ import Foundation
 final class FolderSettingsStore {
     static let shared = FolderSettingsStore()
 
+    private let defaults: UserDefaults
     private let bookmarkKey = "com.andyylin.dockfolder.rootBookmark"
     private let pathFallbackKey = "com.andyylin.dockfolder.rootPath"
     private let viewModeKey = "com.andyylin.dockfolder.viewMode"
 
-    private init() {}
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
+    static func sortKey(for mode: FolderViewMode) -> String {
+        "com.andyylin.dockfolder.sort.\(mode.rawValue)"
+    }
 
     var viewMode: FolderViewMode {
         get {
-            let raw = UserDefaults.standard.string(forKey: viewModeKey) ?? FolderViewMode.list.rawValue
+            let raw = defaults.string(forKey: viewModeKey) ?? FolderViewMode.list.rawValue
             return FolderViewMode(rawValue: raw) ?? .list
         }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: viewModeKey)
+            defaults.set(newValue.rawValue, forKey: viewModeKey)
         }
+    }
+
+    func sortMethod(for mode: FolderViewMode) -> FileSortMethod {
+        guard let raw = defaults.string(forKey: Self.sortKey(for: mode)),
+              let method = FileSortMethod(rawValue: raw) else {
+            return .default
+        }
+        return method
+    }
+
+    func setSortMethod(_ method: FileSortMethod, for mode: FolderViewMode) {
+        defaults.set(method.rawValue, forKey: Self.sortKey(for: mode))
     }
 
     var rootFolderURL: URL {
         if let url = resolvedBookmarkURL() {
             return url
         }
-        if let path = UserDefaults.standard.string(forKey: pathFallbackKey) {
+        if let path = defaults.string(forKey: pathFallbackKey) {
             let url = URL(fileURLWithPath: path, isDirectory: true)
             if FileManager.default.fileExists(atPath: url.path) {
                 return url
@@ -35,21 +54,21 @@ final class FolderSettingsStore {
 
     func setRootFolder(_ url: URL) {
         let standardized = url.standardizedFileURL
-        UserDefaults.standard.set(standardized.path, forKey: pathFallbackKey)
+        defaults.set(standardized.path, forKey: pathFallbackKey)
         do {
             let data = try standardized.bookmarkData(
                 options: .withSecurityScope,
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
-            UserDefaults.standard.set(data, forKey: bookmarkKey)
+            defaults.set(data, forKey: bookmarkKey)
         } catch {
-            UserDefaults.standard.removeObject(forKey: bookmarkKey)
+            defaults.removeObject(forKey: bookmarkKey)
         }
     }
 
     private func resolvedBookmarkURL() -> URL? {
-        guard let data = UserDefaults.standard.data(forKey: bookmarkKey) else { return nil }
+        guard let data = defaults.data(forKey: bookmarkKey) else { return nil }
         var stale = false
         do {
             let url = try URL(

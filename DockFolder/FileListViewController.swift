@@ -21,8 +21,10 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
     var onDismiss: (() -> Void)?
     var onLayoutChange: (() -> Void)?
+    var onSortUIChanged: (() -> Void)?
 
     private let viewSwitcher = NSSegmentedControl(labels: ["List", "Icons", "Thumbnails"], trackingMode: .selectOne, target: nil, action: nil)
+    private let sortButton = NSButton(title: "Name ↑", target: nil, action: nil)
     private let gridView = FileGridCollectionView()
     private let gridScrollView = NSScrollView()
     private let gridLayout = NSCollectionViewFlowLayout()
@@ -58,6 +60,17 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         viewSwitcher.segmentStyle = .rounded
         viewSwitcher.translatesAutoresizingMaskIntoConstraints = false
         selectSwitcherSegment(FolderSettingsStore.shared.viewMode)
+
+        sortButton.target = self
+        sortButton.action = #selector(showSortMenu(_:))
+        sortButton.bezelStyle = .rounded
+        sortButton.font = .systemFont(ofSize: 12)
+        sortButton.toolTip = "Sort this view"
+        sortButton.translatesAutoresizingMaskIntoConstraints = false
+        sortButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        sortButton.setContentHuggingPriority(.required, for: .horizontal)
+        headerLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        sortButton.title = FolderSettingsStore.shared.sortMethod(for: FolderSettingsStore.shared.viewMode).buttonTitle
 
         tableView.menuProvider = self
         tableView.headerView = nil
@@ -102,6 +115,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
         container.addSubview(backButton)
         container.addSubview(headerLabel)
+        container.addSubview(sortButton)
         container.addSubview(viewSwitcher)
         container.addSubview(scrollView)
         container.addSubview(gridScrollView)
@@ -112,7 +126,9 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
             backButton.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 10),
             headerLabel.centerYAnchor.constraint(equalTo: backButton.centerYAnchor),
             headerLabel.leadingAnchor.constraint(equalTo: backButton.trailingAnchor, constant: 12),
-            headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
+            headerLabel.trailingAnchor.constraint(lessThanOrEqualTo: sortButton.leadingAnchor, constant: -8),
+            sortButton.centerYAnchor.constraint(equalTo: backButton.centerYAnchor),
+            sortButton.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -10),
             viewSwitcher.topAnchor.constraint(equalTo: backButton.bottomAnchor, constant: 8),
             viewSwitcher.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 10),
             viewSwitcher.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor, constant: -10),
@@ -204,14 +220,13 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         emptyLabel.stringValue = "Loading..."
         emptyLabel.isHidden = false
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let found = FileListSorter.sortedItems(in: url)
+            let found = FileListSorter.items(in: url)
             DispatchQueue.main.async {
                 guard let self, self.currentFolderURL.standardizedFileURL == url.standardizedFileURL else { return }
                 self.items = found
                 self.emptyLabel.stringValue = "This folder is empty."
                 self.emptyLabel.isHidden = !found.isEmpty
-                self.tableView.reloadData()
-                self.gridView.reloadData()
+                self.resortVisibleItems()
                 self.updateBackButton()
                 let watcher = DirectoryMonitor(url: url)
                 watcher.onChange = { [weak self] in
@@ -242,7 +257,58 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         }
         FolderSettingsStore.shared.viewMode = mode
         applyViewMode()
+        resortVisibleItems()
         onLayoutChange?()
+        onSortUIChanged?()
+    }
+
+    func resortVisibleItems() {
+        let method = FolderSettingsStore.shared.sortMethod(for: FolderSettingsStore.shared.viewMode)
+        items = FileListSorter.ordered(items, by: method)
+        sortButton.title = method.buttonTitle
+        tableView.reloadData()
+        gridView.reloadData()
+    }
+
+    @objc private func showSortMenu(_ sender: NSButton) {
+        sortMenu().popUp(positioning: nil, at: NSPoint(x: 0, y: 0), in: sender)
+    }
+
+    @objc private func sortOptionChosen(_ sender: NSMenuItem) {
+        let mode = FolderSettingsStore.shared.viewMode
+        var method = FolderSettingsStore.shared.sortMethod(for: mode)
+        if let key = FileSortKey(menuTag: sender.tag) {
+            method.key = key
+        } else if let direction = FileSortDirection(menuTag: sender.tag) {
+            method.direction = direction
+        } else {
+            return
+        }
+        FolderSettingsStore.shared.setSortMethod(method, for: mode)
+        resortVisibleItems()
+        onSortUIChanged?()
+    }
+
+    private func sortMenu() -> NSMenu {
+        let method = FolderSettingsStore.shared.sortMethod(for: FolderSettingsStore.shared.viewMode)
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        for key in FileSortKey.allCases {
+            let item = NSMenuItem(title: key.title, action: #selector(sortOptionChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = key.menuTag
+            item.state = key == method.key ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        for direction in FileSortDirection.allCases {
+            let item = NSMenuItem(title: direction.title, action: #selector(sortOptionChosen(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = direction.menuTag
+            item.state = direction == method.direction ? .on : .off
+            menu.addItem(item)
+        }
+        return menu
     }
 
     private func selectSwitcherSegment(_ mode: FolderViewMode) {

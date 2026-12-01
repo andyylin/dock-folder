@@ -9,6 +9,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.registerServicesMenuSendTypes([.fileURL], returnTypes: [])
 
         panelController = FileListPanelController(rootFolderURL: store.rootFolderURL)
+        panelController.onSortUIChanged = { [weak self] in
+            self?.settingsController?.refreshFromStore()
+        }
         setupMainMenu()
         updateDockTileIcon()
     }
@@ -44,11 +47,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   @objc private func openSettings() {
         if settingsController == nil {
-            settingsController = SettingsWindowController { [weak self] url in
-                guard let self else { return }
-                self.panelController.rootFolderURL = url
-                self.updateDockTileIcon()
-            }
+            settingsController = SettingsWindowController(
+                onFolderChanged: { [weak self] url in
+                    guard let self else { return }
+                    self.panelController.rootFolderURL = url
+                    self.updateDockTileIcon()
+                },
+                onSortChanged: { [weak self] mode in
+                    self?.panelController.resort(ifMode: mode)
+                }
+            )
         }
         settingsController?.showWindow(nil)
         settingsController?.window?.makeKeyAndOrderFront(nil)

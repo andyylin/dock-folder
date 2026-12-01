@@ -4,6 +4,7 @@ final class FileListPanelController: NSObject {
     private var panel: NSPanel?
     private var listController: FileListViewController?
     private(set) var isVisible = false
+    var onSortUIChanged: (() -> Void)?
 
     var rootFolderURL: URL {
         didSet {
@@ -47,6 +48,11 @@ final class FileListPanelController: NSObject {
         }
     }
 
+    func resort(ifMode mode: FolderViewMode) {
+        guard mode == FolderSettingsStore.shared.viewMode else { return }
+        listController?.resortVisibleItems()
+    }
+
     func hide() {
         DockFolderTrace.log("hide")
         listController?.endClickOutsideMonitoring()
@@ -61,6 +67,9 @@ final class FileListPanelController: NSObject {
         controller.onLayoutChange = { [weak self] in
             guard let self, let panel = self.panel, self.isVisible else { return }
             self.positionPanel(panel)
+        }
+        controller.onSortUIChanged = { [weak self] in
+            self?.onSortUIChanged?()
         }
         listController = controller
 

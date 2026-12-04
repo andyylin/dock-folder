@@ -113,6 +113,20 @@ enum FileSortDirection: String, CaseIterable {
     }
 }
 
+enum FileSortGrouping: String, CaseIterable {
+    case together
+    case foldersFirst
+
+    var title: String {
+        switch self {
+        case .together:
+            return "Together"
+        case .foldersFirst:
+            return "Folders first"
+        }
+    }
+}
+
 struct FileSortMethod: Equatable {
     var key: FileSortKey
     var direction: FileSortDirection
@@ -166,14 +180,23 @@ enum FileListSorter {
         return items
     }
 
-    /// Folders stay ahead of files. Within each group, `method` decides the order.
+    /// `grouping` chooses whether folders and files share one list or folders stay ahead.
     /// Equal keys fall back to name A→Z. Missing dates and sizes come before real values when ascending.
-    static func ordered(_ items: [FileListItem], by method: FileSortMethod) -> [FileListItem] {
-        items.sorted { comesBefore($0, $1, method: method) }
+    static func ordered(
+        _ items: [FileListItem],
+        by method: FileSortMethod,
+        grouping: FileSortGrouping
+    ) -> [FileListItem] {
+        items.sorted { comesBefore($0, $1, method: method, grouping: grouping) }
     }
 
-    private static func comesBefore(_ lhs: FileListItem, _ rhs: FileListItem, method: FileSortMethod) -> Bool {
-        if lhs.isDirectory != rhs.isDirectory {
+    private static func comesBefore(
+        _ lhs: FileListItem,
+        _ rhs: FileListItem,
+        method: FileSortMethod,
+        grouping: FileSortGrouping
+    ) -> Bool {
+        if grouping == .foldersFirst, lhs.isDirectory != rhs.isDirectory {
             return lhs.isDirectory
         }
         let primary = primaryComparison(lhs, rhs, key: method.key)

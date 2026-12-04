@@ -8,6 +8,7 @@ final class FolderSettingsStore {
     private let bookmarkKey = "com.andyylin.dockfolder.rootBookmark"
     private let pathFallbackKey = "com.andyylin.dockfolder.rootPath"
     private let viewModeKey = "com.andyylin.dockfolder.viewMode"
+    private let sortGroupingKey = "com.andyylin.dockfolder.sortGrouping"
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -37,6 +38,19 @@ final class FolderSettingsStore {
 
     func setSortMethod(_ method: FileSortMethod, for mode: FolderViewMode) {
         defaults.set(method.rawValue, forKey: Self.sortKey(for: mode))
+    }
+
+    var sortGrouping: FileSortGrouping {
+        get {
+            guard let raw = defaults.string(forKey: sortGroupingKey),
+                  let grouping = FileSortGrouping(rawValue: raw) else {
+                return .together
+            }
+            return grouping
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: sortGroupingKey)
+        }
     }
 
     var rootFolderURL: URL {

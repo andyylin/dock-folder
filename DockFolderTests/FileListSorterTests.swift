@@ -33,20 +33,51 @@ final class FileListSorterTests: XCTestCase {
         XCTAssertEqual(store.sortMethod(for: .list), FileSortMethod(key: .size, direction: .descending))
     }
 
+    func testSortGroupingDefaultsToTogetherWhenMissing() throws {
+        let suite = "DockFolderSortGroupingTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = FolderSettingsStore(defaults: defaults)
+
+        XCTAssertEqual(store.sortGrouping, .together)
+        XCTAssertNil(defaults.string(forKey: "com.andyylin.dockfolder.sortGrouping"))
+
+        defaults.set("not-a-grouping", forKey: "com.andyylin.dockfolder.sortGrouping")
+        XCTAssertEqual(store.sortGrouping, .together)
+
+        store.sortGrouping = .foldersFirst
+        XCTAssertEqual(defaults.string(forKey: "com.andyylin.dockfolder.sortGrouping"), "foldersFirst")
+        XCTAssertEqual(store.sortGrouping, .foldersFirst)
+    }
+
+    func testTogetherMixesFoldersAndFilesBySortKey() {
+        let items = [
+            item(name: "big-folder", isDirectory: true, size: 100),
+            item(name: "small.txt", size: 10),
+        ]
+        let ordered = FileListSorter.ordered(
+            items,
+            by: FileSortMethod(key: .size, direction: .ascending),
+            grouping: .together
+        )
+        XCTAssertEqual(ordered.map(\.name), ["small.txt", "big-folder"])
+    }
+
     func testOrdersFixtureForEachMethodAndDirection() {
         XCTAssertEqual(expectations.count, FileSortKey.allCases.count * FileSortDirection.allCases.count)
         let folderNames: Set<String> = ["c", "d"]
         for expected in expectations {
-            let ordered = FileListSorter.ordered(fixture, by: expected.method).map(\.name)
+            let ordered = FileListSorter.ordered(fixture, by: expected.method, grouping: .foldersFirst).map(\.name)
             let label = "\(expected.method.key.rawValue) \(expected.method.direction.rawValue)"
             XCTAssertEqual(ordered, expected.names, label)
             XCTAssertEqual(Set(ordered.prefix(2)), folderNames, "folders stay first for \(label)")
         }
     }
 
-    func testDefaultOrderIsFoldersFirstThenNameAscending() {
+    func testFoldersFirstOrderIsFoldersThenNameAscending() {
         XCTAssertEqual(FileSortMethod.default, FileSortMethod(key: .name, direction: .ascending))
-        let ordered = FileListSorter.ordered(fixture, by: .default).map(\.name)
+        let ordered = FileListSorter.ordered(fixture, by: .default, grouping: .foldersFirst).map(\.name)
         XCTAssertEqual(ordered, ["c", "d", "a.txt", "b.txt"])
     }
 
@@ -55,7 +86,11 @@ final class FileListSorterTests: XCTestCase {
             item(name: "m.txt", size: 5),
             item(name: "a.txt", size: 5),
         ]
-        let ordered = FileListSorter.ordered(items, by: FileSortMethod(key: .size, direction: .descending))
+        let ordered = FileListSorter.ordered(
+            items,
+            by: FileSortMethod(key: .size, direction: .descending),
+            grouping: .together
+        )
         XCTAssertEqual(ordered.map(\.name), ["a.txt", "m.txt"])
     }
 
@@ -66,8 +101,16 @@ final class FileListSorterTests: XCTestCase {
             item(name: "missing.txt"),
         ]
         for key in [FileSortKey.dateModified, .dateAdded, .size] {
-            let ascending = FileListSorter.ordered(dated, by: FileSortMethod(key: key, direction: .ascending)).map(\.name)
-            let descending = FileListSorter.ordered(dated, by: FileSortMethod(key: key, direction: .descending)).map(\.name)
+            let ascending = FileListSorter.ordered(
+                dated,
+                by: FileSortMethod(key: key, direction: .ascending),
+                grouping: .together
+            ).map(\.name)
+            let descending = FileListSorter.ordered(
+                dated,
+                by: FileSortMethod(key: key, direction: .descending),
+                grouping: .together
+            ).map(\.name)
             XCTAssertEqual(ascending, ["missing.txt", "has.txt"], key.rawValue)
             XCTAssertEqual(descending, ["has.txt", "missing.txt"], key.rawValue)
         }

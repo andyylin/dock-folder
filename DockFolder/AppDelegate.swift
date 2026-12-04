@@ -55,6 +55,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 },
                 onSortChanged: { [weak self] mode in
                     self?.panelController.resort(ifMode: mode)
+                },
+                onSortGroupingChanged: { [weak self] in
+                    self?.panelController.resortCurrentView()
                 }
             )
         }

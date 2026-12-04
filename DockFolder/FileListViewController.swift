@@ -263,8 +263,9 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     }
 
     func resortVisibleItems() {
-        let method = FolderSettingsStore.shared.sortMethod(for: FolderSettingsStore.shared.viewMode)
-        items = FileListSorter.ordered(items, by: method)
+        let store = FolderSettingsStore.shared
+        let method = store.sortMethod(for: store.viewMode)
+        items = FileListSorter.ordered(items, by: method, grouping: store.sortGrouping)
         sortButton.title = method.buttonTitle
         tableView.reloadData()
         gridView.reloadData()

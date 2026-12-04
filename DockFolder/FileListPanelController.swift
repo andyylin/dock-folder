@@ -53,6 +53,10 @@ final class FileListPanelController: NSObject {
         listController?.resortVisibleItems()
     }
 
+    func resortCurrentView() {
+        listController?.resortVisibleItems()
+    }
+
     func hide() {
         DockFolderTrace.log("hide")
         listController?.endClickOutsideMonitoring()

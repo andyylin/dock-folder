@@ -6,13 +6,19 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
     private let sortHeading = NSTextField(labelWithString: "Sort")
     private let sortKeyPopup = NSPopUpButton()
     private let sortDirectionPopup = NSPopUpButton()
+    private let sortGroupingPopup = NSPopUpButton()
     private var displayedSortMode: FolderViewMode?
     private var onFolderChanged: ((URL) -> Void)?
     private var onSortChanged: ((FolderViewMode) -> Void)?
+    private var onSortGroupingChanged: (() -> Void)?
 
-    convenience init(onFolderChanged: @escaping (URL) -> Void, onSortChanged: @escaping (FolderViewMode) -> Void) {
+    convenience init(
+        onFolderChanged: @escaping (URL) -> Void,
+        onSortChanged: @escaping (FolderViewMode) -> Void,
+        onSortGroupingChanged: @escaping () -> Void
+    ) {
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 440, height: 230),
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 270),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -21,6 +27,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         self.init(window: window)
         self.onFolderChanged = onFolderChanged
         self.onSortChanged = onSortChanged
+        self.onSortGroupingChanged = onSortGroupingChanged
         window.delegate = self
         setupContent()
         updatePathLabel()
@@ -46,6 +53,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         sortHeading.font = .boldSystemFont(ofSize: 13)
         sortHeading.translatesAutoresizingMaskIntoConstraints = false
         fillSortPopups()
+        fillSortGroupingPopup()
 
         content.addSubview(title)
         content.addSubview(pathLabel)
@@ -54,6 +62,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         content.addSubview(sortHeading)
         content.addSubview(sortKeyPopup)
         content.addSubview(sortDirectionPopup)
+        content.addSubview(sortGroupingPopup)
 
         NSLayoutConstraint.activate([
             title.topAnchor.constraint(equalTo: content.topAnchor, constant: 20),
@@ -74,7 +83,20 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             sortDirectionPopup.centerYAnchor.constraint(equalTo: sortKeyPopup.centerYAnchor),
             sortDirectionPopup.leadingAnchor.constraint(equalTo: sortKeyPopup.trailingAnchor, constant: 12),
             sortDirectionPopup.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor, constant: -20),
+            sortGroupingPopup.topAnchor.constraint(equalTo: sortKeyPopup.bottomAnchor, constant: 10),
+            sortGroupingPopup.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            sortGroupingPopup.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
         ])
+    }
+
+    private func fillSortGroupingPopup() {
+        sortGroupingPopup.translatesAutoresizingMaskIntoConstraints = false
+        for grouping in FileSortGrouping.allCases {
+            sortGroupingPopup.addItem(withTitle: grouping.title)
+            sortGroupingPopup.lastItem?.tag = grouping == .together ? 1 : 2
+        }
+        sortGroupingPopup.target = self
+        sortGroupingPopup.action = #selector(sortGroupingChanged(_:))
     }
 
     private func fillSortPopups() {
@@ -104,6 +126,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let method = store.sortMethod(for: mode)
         sortKeyPopup.selectItem(withTag: method.key.menuTag)
         sortDirectionPopup.selectItem(withTag: method.direction.menuTag)
+        let groupingTag = store.sortGrouping == .together ? 1 : 2
+        sortGroupingPopup.selectItem(withTag: groupingTag)
     }
 
     private func viewModeTitle(_ mode: FolderViewMode) -> String {
@@ -162,5 +186,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
               let direction = FileSortDirection(menuTag: sortDirectionPopup.selectedTag()) else { return }
         store.setSortMethod(FileSortMethod(key: key, direction: direction), for: mode)
         onSortChanged?(mode)
+    }
+
+    @objc private func sortGroupingChanged(_ sender: NSPopUpButton) {
+        let grouping: FileSortGrouping = sender.selectedTag() == 2 ? .foldersFirst : .together
+        store.sortGrouping = grouping
+        onSortGroupingChanged?()
     }
 }

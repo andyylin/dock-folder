@@ -92,7 +92,7 @@ extension FileListViewController {
 
         dropOperation.pointee = .on
         if let highlightRow = tableFolderRowForHighlight(proposedRow: row.pointee, dropOperation: dropOperation.pointee) {
-            tableView.dropTargetRow = highlightRow
+            self.tableView.dropTargetRow = highlightRow
         } else {
             clearTableDropTarget()
         }

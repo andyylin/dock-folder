@@ -2,6 +2,7 @@ import AppKit
 
 private enum OutboundDragState {
     static var sourceURLs: [URL] = []
+    static var panelAcceptedDrop = false
 }
 
 extension FileListViewController {
@@ -48,9 +49,9 @@ extension FileListViewController {
     ) {
         let urls = urlsToDrag(listRow: rowIndexes.first ?? 0)
         OutboundDragState.sourceURLs = urls
+        OutboundDragState.panelAcceptedDrop = false
         writeOutboundFileURLsToPasteboard(session: session, urls: urls)
         PanelDragGuard.shared.outboundDragWillBegin()
-        addExtraDraggingItems(to: session, urls: urls)
     }
 
     func tableView(
@@ -111,6 +112,7 @@ extension FileListViewController {
         if isInternalPanelDrag(info), isTableBackgroundDrop(proposedRow: row, dropOperation: dropOperation) {
             return false
         }
+        OutboundDragState.panelAcceptedDrop = true
         let option = NSEvent.modifierFlags.contains(.option)
         performDrop(sourceURLs: urls, into: destination, optionKeyDown: option)
         return true
@@ -162,9 +164,9 @@ extension FileListViewController {
         let index = indexPaths.first?.item ?? 0
         let urls = urlsToDrag(gridItem: index)
         OutboundDragState.sourceURLs = urls
+        OutboundDragState.panelAcceptedDrop = false
         writeOutboundFileURLsToPasteboard(session: session, urls: urls)
         PanelDragGuard.shared.outboundDragWillBegin()
-        addExtraDraggingItems(to: session, urls: urls)
     }
 
     func collectionView(
@@ -241,6 +243,7 @@ extension FileListViewController {
         ) {
             return false
         }
+        OutboundDragState.panelAcceptedDrop = true
         let option = NSEvent.modifierFlags.contains(.option)
         performDrop(sourceURLs: urls, into: destination, optionKeyDown: option)
         return true
@@ -350,8 +353,10 @@ extension FileListViewController {
 
     private func finalizeOutboundDrag(operation: NSDragOperation) {
         let urls = OutboundDragState.sourceURLs
+        let acceptedInside = OutboundDragState.panelAcceptedDrop
         OutboundDragState.sourceURLs = []
-        guard operation == .move else { return }
+        OutboundDragState.panelAcceptedDrop = false
+        guard operation == .move, !acceptedInside else { return }
 
         let fileManager = FileManager.default
         var removedAny = false
@@ -365,15 +370,6 @@ extension FileListViewController {
         }
     }
 
-    private func addExtraDraggingItems(to session: NSDraggingSession, urls: [URL]) {
-        guard urls.count > 1 else { return }
-        let extraItems: [NSDraggingItem] = urls.dropFirst().map { url in
-            let dragItem = NSDraggingItem(pasteboardWriter: url as NSURL)
-            dragItem.setDraggingFrame(.zero, contents: nil)
-            return dragItem
-        }
-        session.addDraggingItems(extraItems)
-    }
 }
 
 private extension Array where Element == URL {

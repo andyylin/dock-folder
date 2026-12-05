@@ -144,6 +144,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
             emptyLabel.centerYAnchor.constraint(equalTo: scrollView.centerYAnchor),
         ])
 
+        configureDragAndDrop()
         applyViewMode()
         DockFolderTrace.log("loadView exit")
     }
@@ -163,7 +164,14 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         ) { [weak self, weak panel] event in
             guard let self, let panel, panel.isVisible else { return }
             let isUp = event.type == .leftMouseUp || event.type == .rightMouseUp
+            if PanelDragGuard.shared.blocksClickOutsideDismiss {
+                return
+            }
             if isUp {
+                if PanelDragGuard.shared.consumeMouseUpIfNeeded() {
+                    gate.openingFinished = true
+                    return
+                }
                 gate.openingFinished = true
                 return
             }
@@ -457,6 +465,10 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
     }
 
     func tableView(_ tableView: NSTableView, didClick tableColumn: NSTableColumn) {}
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        FileListTableRowView()
+    }
 
     func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int) -> Int {
         items.count

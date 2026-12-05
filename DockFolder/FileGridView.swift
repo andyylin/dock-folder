@@ -43,6 +43,17 @@ enum FolderViewMode: String {
 final class FileGridCollectionView: NSCollectionView {
     weak var menuProvider: FileListViewController?
 
+    var dropTargetIndexPath: IndexPath? {
+        didSet {
+            if let oldValue, oldValue != dropTargetIndexPath, let item = item(at: oldValue) as? FileGridItem {
+                item.showsDropHighlight = false
+            }
+            if let dropTargetIndexPath, let item = item(at: dropTargetIndexPath) as? FileGridItem {
+                item.showsDropHighlight = true
+            }
+        }
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         let point = convert(event.locationInWindow, from: nil)
         guard let indexPath = indexPathForItem(at: point) else { return nil }
@@ -55,6 +66,10 @@ final class FileGridCollectionView: NSCollectionView {
 
 final class FileGridItem: NSCollectionViewItem {
     static let reuseID = NSUserInterfaceItemIdentifier("FileGridItem")
+
+    var showsDropHighlight = false {
+        didSet { updateHighlight() }
+    }
 
     private let picture = NSImageView()
     private let nameField = NSTextField(wrappingLabelWithString: "")
@@ -94,7 +109,18 @@ final class FileGridItem: NSCollectionViewItem {
         textField = nameField
     }
 
+    private func updateHighlight() {
+        if showsDropHighlight {
+            view.layer?.borderWidth = 2
+            view.layer?.borderColor = NSColor.controlAccentColor.cgColor
+        } else {
+            view.layer?.borderWidth = 0
+            view.layer?.borderColor = NSColor.clear.cgColor
+        }
+    }
+
     func show(item: FileListItem, mode: FolderViewMode) {
+        showsDropHighlight = false
         textField?.stringValue = item.name
         imageView?.image = item.icon
         pictureWidth?.constant = mode.imageSide

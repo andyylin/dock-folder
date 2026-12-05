@@ -1,14 +1,18 @@
 import AppKit
 
+private enum OutboundDragState {
+    static var sourceURLs: [URL] = []
+}
+
 extension FileListViewController {
     func configureDragAndDrop() {
         let fileURL = NSPasteboard.PasteboardType.fileURL
         tableView.registerForDraggedTypes([fileURL])
         tableView.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
-        tableView.setDraggingSourceOperationMask([.copy], forLocal: false)
+        tableView.setDraggingSourceOperationMask([.copy, .move], forLocal: false)
         gridView.registerForDraggedTypes([fileURL])
         gridView.setDraggingSourceOperationMask([.copy, .move], forLocal: true)
-        gridView.setDraggingSourceOperationMask([.copy], forLocal: false)
+        gridView.setDraggingSourceOperationMask([.copy, .move], forLocal: false)
     }
 
     func importDroppedURLs(_ urls: [URL], optionKeyDown: Bool) {
@@ -42,8 +46,11 @@ extension FileListViewController {
         willBeginAt screenPoint: NSPoint,
         forRowIndexes rowIndexes: IndexSet
     ) {
+        let urls = urlsToDrag(listRow: rowIndexes.first ?? 0)
+        OutboundDragState.sourceURLs = urls
+        writeOutboundFileURLsToPasteboard(session: session, urls: urls)
         PanelDragGuard.shared.outboundDragWillBegin()
-        addExtraDraggingItems(to: session, urls: urlsToDrag(listRow: rowIndexes.first ?? 0))
+        addExtraDraggingItems(to: session, urls: urls)
     }
 
     func tableView(
@@ -52,6 +59,7 @@ extension FileListViewController {
         endedAt screenPoint: NSPoint,
         operation: NSDragOperation
     ) {
+        finalizeOutboundDrag(operation: operation)
         PanelDragGuard.shared.outboundDragEnded()
     }
 
@@ -151,9 +159,12 @@ extension FileListViewController {
         willBeginAt screenPoint: NSPoint,
         forItemsAt indexPaths: Set<IndexPath>
     ) {
-        PanelDragGuard.shared.outboundDragWillBegin()
         let index = indexPaths.first?.item ?? 0
-        addExtraDraggingItems(to: session, urls: urlsToDrag(gridItem: index))
+        let urls = urlsToDrag(gridItem: index)
+        OutboundDragState.sourceURLs = urls
+        writeOutboundFileURLsToPasteboard(session: session, urls: urls)
+        PanelDragGuard.shared.outboundDragWillBegin()
+        addExtraDraggingItems(to: session, urls: urls)
     }
 
     func collectionView(
@@ -162,6 +173,7 @@ extension FileListViewController {
         endedAt screenPoint: NSPoint,
         operation: NSDragOperation
     ) {
+        finalizeOutboundDrag(operation: operation)
         PanelDragGuard.shared.outboundDragEnded()
     }
 
@@ -328,6 +340,29 @@ extension FileListViewController {
             ) == .copy
         }
         return wantsCopy ? .copy : .move
+    }
+
+    private func writeOutboundFileURLsToPasteboard(session: NSDraggingSession, urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        session.draggingPasteboard.clearContents()
+        session.draggingPasteboard.writeObjects(urls as [NSURL])
+    }
+
+    private func finalizeOutboundDrag(operation: NSDragOperation) {
+        let urls = OutboundDragState.sourceURLs
+        OutboundDragState.sourceURLs = []
+        guard operation == .move else { return }
+
+        let fileManager = FileManager.default
+        var removedAny = false
+        for url in urls where fileManager.fileExists(atPath: url.path) {
+            if (try? fileManager.removeItem(at: url)) != nil {
+                removedAny = true
+            }
+        }
+        if removedAny {
+            reloadDirectory()
+        }
     }
 
     private func addExtraDraggingItems(to session: NSDraggingSession, urls: [URL]) {

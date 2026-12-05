@@ -191,7 +191,10 @@ enum FileOperations {
     }
 
     static func volumeIdentifier(for url: URL) -> NSObject? {
-        (try? url.resourceValues(forKeys: [.volumeIdentifierKey]))?.volumeIdentifier
+        guard let values = try? url.resourceValues(forKeys: [.volumeIdentifierKey]) else {
+            return nil
+        }
+        return values.volumeIdentifier as? NSObject
     }
 
     static func importDroppedItem(from source: URL, to destinationFolder: URL, kind: FileDropTransferKind) throws {

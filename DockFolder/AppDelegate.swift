@@ -23,13 +23,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls where url.hasDirectoryPath {
-            store.setRootFolder(url)
+        if urls.count == 1, let folder = urls.first, folder.hasDirectoryPath {
+            store.setRootFolder(folder)
             panelController.rootFolderURL = store.rootFolderURL
             updateDockTileIcon()
             panelController.show()
-            break
+            return
         }
+        guard !urls.isEmpty else { return }
+        let optionKey = NSEvent.modifierFlags.contains(.option)
+        panelController.show()
+        panelController.importDroppedURLs(urls, optionKeyDown: optionKey)
     }
 
     private func setupMainMenu() {

@@ -189,6 +189,42 @@ enum FileOperations {
     static func readTags(for url: URL) -> [String] {
         (try? url.resourceValues(forKeys: [.tagNamesKey]))?.tagNames ?? []
     }
+
+    static func volumeIdentifier(for url: URL) -> NSObject? {
+        guard let values = try? url.resourceValues(forKeys: [.volumeIdentifierKey]) else {
+            return nil
+        }
+        return values.volumeIdentifier as? NSObject
+    }
+
+    static func importDroppedItem(from source: URL, to destinationFolder: URL, kind: FileDropTransferKind) throws {
+        let src = source.standardizedFileURL
+        let directory = destinationFolder.standardizedFileURL
+        if FileDropPolicy.isInvalidFolderDrop(movedFolder: src, into: directory) {
+            return
+        }
+        let dest = uniqueItemURL(forSource: src, in: directory)
+        let fm = FileManager.default
+        switch kind {
+        case .copy:
+            try fm.copyItem(at: src, to: dest)
+        case .move:
+            try fm.moveItem(at: src, to: dest)
+        }
+    }
+
+    static func uniqueItemURL(forSource source: URL, in directory: URL) -> URL {
+        let fm = FileManager.default
+        let baseName = source.lastPathComponent
+        var target = directory.appendingPathComponent(baseName)
+        if !fm.fileExists(atPath: target.path) {
+            return target
+        }
+        let base = source.deletingPathExtension().lastPathComponent
+        let ext = source.pathExtension
+        let uniqueName = duplicateName(base: base, ext: ext, in: directory, fm: fm)
+        return directory.appendingPathComponent(uniqueName)
+    }
 }
 
 private final class PreviewDataSource: NSObject, QLPreviewPanelDataSource {

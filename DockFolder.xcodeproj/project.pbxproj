@@ -22,6 +22,13 @@
 		000000000000000000000035 /* FileContextMenuBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000034 /* FileContextMenuBuilderTests.swift */; };
 		00000000000000000000003F /* FileListSorterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000003E /* FileListSorterTests.swift */; };
 		000000000000000000000037 /* Quartz.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 00000000000000000000001B /* Quartz.framework */; };
+		000000000000000000000040 /* FileGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004A /* FileGridView.swift */; };
+		000000000000000000000041 /* DockIconLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004B /* DockIconLocator.swift */; };
+		000000000000000000000042 /* DockFolderTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004C /* DockFolderTrace.swift */; };
+		000000000000000000000043 /* FileDropPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004D /* FileDropPolicy.swift */; };
+		000000000000000000000044 /* PanelDragGuard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004E /* PanelDragGuard.swift */; };
+		000000000000000000000045 /* FileListViewController+DragDrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000004F /* FileListViewController+DragDrop.swift */; };
+		000000000000000000000046 /* FileDropPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000050 /* FileDropPolicyTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -44,6 +51,13 @@
 		000000000000000000000018 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		000000000000000000000019 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		00000000000000000000001B /* Quartz.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Quartz.framework; path = System/Library/Frameworks/Quartz.framework; sourceTree = SDKROOT; };
+		00000000000000000000004A /* FileGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileGridView.swift; sourceTree = "<group>"; };
+		00000000000000000000004B /* DockIconLocator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIconLocator.swift; sourceTree = "<group>"; };
+		00000000000000000000004C /* DockFolderTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockFolderTrace.swift; sourceTree = "<group>"; };
+		00000000000000000000004D /* FileDropPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDropPolicy.swift; sourceTree = "<group>"; };
+		00000000000000000000004E /* PanelDragGuard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelDragGuard.swift; sourceTree = "<group>"; };
+		00000000000000000000004F /* FileListViewController+DragDrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FileListViewController+DragDrop.swift"; sourceTree = "<group>"; };
+		000000000000000000000050 /* FileDropPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDropPolicyTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,8 +70,8 @@
 /* Begin PBXGroup section */
 		000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000003); sourceTree = "<group>"; };
 		000000000000000000000003 /* Products */ = { isa = PBXGroup; children = (000000000000000000000008, 000000000000000000000009); name = Products; sourceTree = "<group>"; };
-		000000000000000000000004 /* DockFolder */ = { isa = PBXGroup; children = (000000000000000000000018, 000000000000000000000019, 00000000000000000000001C, 00000000000000000000001E, 000000000000000000000020, 000000000000000000000022, 000000000000000000000024, 000000000000000000000026, 000000000000000000000028, 00000000000000000000002A, 00000000000000000000002C, 00000000000000000000002E, 000000000000000000000030, 000000000000000000000032); path = DockFolder; sourceTree = "<group>"; };
-		000000000000000000000005 /* DockFolderTests */ = { isa = PBXGroup; children = (000000000000000000000034, 00000000000000000000003E); path = DockFolderTests; sourceTree = "<group>"; };
+		000000000000000000000004 /* DockFolder */ = { isa = PBXGroup; children = (000000000000000000000018, 000000000000000000000019, 00000000000000000000001C, 00000000000000000000001E, 000000000000000000000020, 000000000000000000000022, 000000000000000000000024, 000000000000000000000026, 000000000000000000000028, 00000000000000000000002A, 00000000000000000000002C, 00000000000000000000002E, 000000000000000000000030, 000000000000000000000032, 00000000000000000000004A, 00000000000000000000004B, 00000000000000000000004C, 00000000000000000000004D, 00000000000000000000004E, 00000000000000000000004F); path = DockFolder; sourceTree = "<group>"; };
+		000000000000000000000005 /* DockFolderTests */ = { isa = PBXGroup; children = (000000000000000000000034, 00000000000000000000003E, 000000000000000000000050); path = DockFolderTests; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -80,8 +94,8 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		00000000000000000000000A /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001D, 00000000000000000000001F, 000000000000000000000021, 000000000000000000000023, 000000000000000000000025, 000000000000000000000027, 000000000000000000000029, 00000000000000000000002B, 00000000000000000000002D, 00000000000000000000002F, 000000000000000000000031, 000000000000000000000033); runOnlyForDeploymentPostprocessing = 0; };
-		00000000000000000000000B /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000035, 00000000000000000000003F); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000A /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001D, 00000000000000000000001F, 000000000000000000000021, 000000000000000000000023, 000000000000000000000025, 000000000000000000000027, 000000000000000000000029, 00000000000000000000002B, 00000000000000000000002D, 00000000000000000000002F, 000000000000000000000031, 000000000000000000000033, 000000000000000000000040, 000000000000000000000041, 000000000000000000000042, 000000000000000000000043, 000000000000000000000044, 000000000000000000000045); runOnlyForDeploymentPostprocessing = 0; };
+		00000000000000000000000B /* Sources */ = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000035, 00000000000000000000003F, 000000000000000000000046); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */

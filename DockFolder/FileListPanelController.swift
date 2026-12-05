@@ -57,6 +57,14 @@ final class FileListPanelController: NSObject {
         listController?.resortVisibleItems()
     }
 
+    func importDroppedURLs(_ urls: [URL], optionKeyDown: Bool) {
+        listController?.importDroppedURLs(urls, optionKeyDown: optionKeyDown)
+    }
+
+    var shownFolderURL: URL {
+        listController?.currentFolderURL ?? rootFolderURL
+    }
+
     func hide() {
         DockFolderTrace.log("hide")
         listController?.endClickOutsideMonitoring()

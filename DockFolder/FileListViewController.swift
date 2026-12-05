@@ -8,14 +8,14 @@ final class ClickOutsideGate {
 final class FileListViewController: NSViewController, FileContextMenuDelegate, NSTableViewDataSource, NSTableViewDelegate, NSCollectionViewDataSource, NSCollectionViewDelegate {
     var rootFolderURL: URL { didSet { clampCurrentToRoot() } }
     private(set) var currentFolderURL: URL
-    private var items: [FileListItem] = []
+    var items: [FileListItem] = []
     private var monitor: DirectoryMonitor?
     private let menuBuilder = FileContextMenuBuilder()
     private var clickOutsideMonitor: Any?
 
     private let backButton = NSButton(title: "Back", target: nil, action: nil)
     private let headerLabel = NSTextField(labelWithString: "")
-    private let tableView = FileListTableView()
+    let tableView = FileListTableView()
     private let scrollView = NSScrollView()
     private let emptyLabel = NSTextField(labelWithString: "This folder is empty.")
 
@@ -25,7 +25,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
 
     private let viewSwitcher = NSSegmentedControl(labels: ["List", "Icons", "Thumbnails"], trackingMode: .selectOne, target: nil, action: nil)
     private let sortButton = NSButton(title: "Name ↑", target: nil, action: nil)
-    private let gridView = FileGridCollectionView()
+    let gridView = FileGridCollectionView()
     private let gridScrollView = NSScrollView()
     private let gridLayout = NSCollectionViewFlowLayout()
 
@@ -220,7 +220,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         reloadDirectory()
     }
 
-    private func reloadDirectory() {
+    func reloadDirectory() {
         DockFolderTrace.log("reload \(currentFolderURL.path)")
         monitor?.stop()
         monitor = nil
@@ -346,7 +346,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         }
     }
 
-    private func selectedURLs() -> [URL] {
+    func selectedURLs() -> [URL] {
         if FolderSettingsStore.shared.viewMode == .list {
             return tableView.selectedRowIndexes.compactMap { index in
                 items.indices.contains(index) ? items[index].url : nil

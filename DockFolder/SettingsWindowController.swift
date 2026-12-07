@@ -24,7 +24,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             defer: false
         )
         window.title = "Dock Folder Settings"
-        window.collectionBehavior = [.moveToActiveSpace, .canJoinAllSpaces]
+        window.collectionBehavior = [.moveToActiveSpace]
         self.init(window: window)
         self.onFolderChanged = onFolderChanged
         self.onSortChanged = onSortChanged

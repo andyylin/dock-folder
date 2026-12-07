@@ -43,20 +43,61 @@ enum FolderViewMode: String {
 final class FileGridCollectionView: NSCollectionView {
     weak var menuProvider: FileListViewController?
     private var dragBeganThisClick = false
+    private var pendingOpenIndex: Int?
+    private var pendingOpenPoint: NSPoint?
 
     func noteDragBegan() {
         dragBeganThisClick = true
+        pendingOpenIndex = nil
+        pendingOpenPoint = nil
     }
 
     override func mouseDown(with event: NSEvent) {
         dragBeganThisClick = false
+        pendingOpenIndex = nil
+        pendingOpenPoint = nil
         let index = indexPathForItem(at: convert(event.locationInWindow, from: nil))?.item
         let flags = event.modifierFlags
         let secondary = event.type == .rightMouseDown || flags.contains(.control)
         super.mouseDown(with: event)
-        guard !secondary, !dragBeganThisClick, let index else { return }
+        guard !secondary, let index else { return }
         if flags.contains(.command) || flags.contains(.shift) { return }
+        if dragBeganThisClick || leftButtonIsDown || pointerMoved(from: event) {
+            pendingOpenIndex = index
+            pendingOpenPoint = event.locationInWindow
+            return
+        }
         menuProvider?.openFromPrimaryClick(gridIndex: index)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let index = pendingOpenIndex
+        let start = pendingOpenPoint
+        pendingOpenIndex = nil
+        pendingOpenPoint = nil
+        super.mouseUp(with: event)
+        guard let index, !dragBeganThisClick else { return }
+        let flags = event.modifierFlags
+        if flags.contains(.command) || flags.contains(.shift) || flags.contains(.control) { return }
+        if moved(from: start, to: event.locationInWindow) { return }
+        menuProvider?.openFromPrimaryClick(gridIndex: index)
+    }
+
+    private var leftButtonIsDown: Bool {
+        (NSEvent.pressedMouseButtons & 1) != 0
+    }
+
+    private func pointerMoved(from event: NSEvent) -> Bool {
+        guard let window = event.window else { return false }
+        let now = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+        return moved(from: event.locationInWindow, to: now)
+    }
+
+    private func moved(from start: NSPoint?, to end: NSPoint) -> Bool {
+        guard let start else { return false }
+        let dx = end.x - start.x
+        let dy = end.y - start.y
+        return (dx * dx + dy * dy) > 16
     }
 
     var dropTargetIndexPath: IndexPath? {

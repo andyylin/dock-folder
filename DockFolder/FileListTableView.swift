@@ -3,20 +3,61 @@ import AppKit
 final class FileListTableView: NSTableView {
     weak var menuProvider: FileListViewController?
     private var dragBeganThisClick = false
+    private var pendingOpenRow: Int?
+    private var pendingOpenPoint: NSPoint?
 
     func noteDragBegan() {
         dragBeganThisClick = true
+        pendingOpenRow = nil
+        pendingOpenPoint = nil
     }
 
     override func mouseDown(with event: NSEvent) {
         dragBeganThisClick = false
+        pendingOpenRow = nil
+        pendingOpenPoint = nil
         let row = row(at: convert(event.locationInWindow, from: nil))
         let flags = event.modifierFlags
         let secondary = event.type == .rightMouseDown || flags.contains(.control)
         super.mouseDown(with: event)
-        guard !secondary, !dragBeganThisClick, row >= 0 else { return }
+        guard !secondary, row >= 0 else { return }
         if flags.contains(.command) || flags.contains(.shift) { return }
+        if dragBeganThisClick || leftButtonIsDown || pointerMoved(from: event) {
+            pendingOpenRow = row
+            pendingOpenPoint = event.locationInWindow
+            return
+        }
         menuProvider?.openFromPrimaryClick(listRow: row)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let row = pendingOpenRow
+        let start = pendingOpenPoint
+        pendingOpenRow = nil
+        pendingOpenPoint = nil
+        super.mouseUp(with: event)
+        guard let row, !dragBeganThisClick else { return }
+        let flags = event.modifierFlags
+        if flags.contains(.command) || flags.contains(.shift) || flags.contains(.control) { return }
+        if moved(from: start, to: event.locationInWindow) { return }
+        menuProvider?.openFromPrimaryClick(listRow: row)
+    }
+
+    private var leftButtonIsDown: Bool {
+        (NSEvent.pressedMouseButtons & 1) != 0
+    }
+
+    private func pointerMoved(from event: NSEvent) -> Bool {
+        guard let window = event.window else { return false }
+        let now = window.convertPoint(fromScreen: NSEvent.mouseLocation)
+        return moved(from: event.locationInWindow, to: now)
+    }
+
+    private func moved(from start: NSPoint?, to end: NSPoint) -> Bool {
+        guard let start else { return false }
+        let dx = end.x - start.x
+        let dy = end.y - start.y
+        return (dx * dx + dy * dy) > 16
     }
 
     var dropTargetRow: Int? {

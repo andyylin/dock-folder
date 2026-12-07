@@ -13,9 +13,20 @@ final class FileListPanelController: NSObject {
         }
     }
 
+    private var spaceObserver: NSObjectProtocol?
+    private var building = false
+
     init(rootFolderURL: URL) {
         self.rootFolderURL = rootFolderURL
         super.init()
+        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            DockFolderTrace.log("space changed")
+            self?.hide()
+        }
     }
 
     func toggle() {
@@ -28,6 +39,12 @@ final class FileListPanelController: NSObject {
     }
 
     func show() {
+        if building {
+            DockFolderTrace.log("show skipped reenter")
+            return
+        }
+        building = true
+        defer { building = false }
         DockFolderTrace.log("show enter panelNil=\(panel == nil)")
         if panel == nil {
             buildPanel()
@@ -98,8 +115,9 @@ final class FileListPanelController: NSObject {
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.isReleasedWhenClosed = false
-        // transient pins the panel to the Space where it last appeared, and a later Dock click jumps back there.
-        panel.collectionBehavior = [.canJoinAllSpaces, .moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
+        // canJoinAllSpaces and moveToActiveSpace together throw, and the panel never appears.
+        // moveToActiveSpace shows it here. Hiding destroys it, so a later click cannot jump back.
+        panel.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.isMovable = false

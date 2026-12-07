@@ -79,8 +79,8 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         tableView.focusRingType = .none
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.action = #selector(rowClicked(_:))
-        tableView.target = self
+        tableView.action = nil
+        tableView.target = nil
         tableView.menu = nil
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("name"))
@@ -357,20 +357,14 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         }
     }
 
-    @objc private func rowClicked(_ sender: Any?) {
-        let row = tableView.clickedRow
-        guard row >= 0, row < items.count else { return }
-        if let event = NSApp.currentEvent,
-           event.modifierFlags.contains(.command) || event.modifierFlags.contains(.shift) {
-            return
-        }
-        let item = items[row]
-        if item.isDirectory {
-            currentFolderURL = item.url
-            reloadDirectory()
-        } else {
-            FileOperations.openDefault(url: item.url)
-        }
+    func openFromPrimaryClick(listRow: Int) {
+        DockFolderTrace.log("open click list row=\(listRow)")
+        openItem(at: listRow)
+    }
+
+    func openFromPrimaryClick(gridIndex: Int) {
+        DockFolderTrace.log("open click grid index=\(gridIndex)")
+        openItem(at: gridIndex)
     }
 
     private func openSelection() {
@@ -484,15 +478,7 @@ final class FileListViewController: NSViewController, FileContextMenuDelegate, N
         return raw
     }
 
-    func collectionView(_ collectionView: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {
-        guard indexPaths.count == 1, let indexPath = indexPaths.first else { return }
-        guard let event = NSApp.currentEvent else { return }
-        if event.type == .rightMouseDown || event.type == .rightMouseUp { return }
-        if event.modifierFlags.contains(.command) || event.modifierFlags.contains(.shift) { return }
-        openItem(at: indexPath.item)
-    }
-
-    private func openItem(at index: Int) {
+    func openItem(at index: Int) {
         guard items.indices.contains(index) else { return }
         let item = items[index]
         if item.isDirectory {

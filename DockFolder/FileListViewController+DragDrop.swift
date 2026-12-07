@@ -51,6 +51,8 @@ extension FileListViewController {
         OutboundDragState.sourceURLs = urls
         OutboundDragState.panelAcceptedDrop = false
         writeOutboundFileURLsToPasteboard(session: session, urls: urls)
+        self.tableView.noteDragBegan()
+        DockFolderTrace.log("drag begin list rows=\(rowIndexes.count)")
         PanelDragGuard.shared.outboundDragWillBegin()
     }
 
@@ -166,6 +168,8 @@ extension FileListViewController {
         OutboundDragState.sourceURLs = urls
         OutboundDragState.panelAcceptedDrop = false
         writeOutboundFileURLsToPasteboard(session: session, urls: urls)
+        self.gridView.noteDragBegan()
+        DockFolderTrace.log("drag begin grid items=\(indexPaths.count)")
         PanelDragGuard.shared.outboundDragWillBegin()
     }
 

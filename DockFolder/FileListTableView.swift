@@ -2,6 +2,22 @@ import AppKit
 
 final class FileListTableView: NSTableView {
     weak var menuProvider: FileListViewController?
+    private var dragBeganThisClick = false
+
+    func noteDragBegan() {
+        dragBeganThisClick = true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        dragBeganThisClick = false
+        let row = row(at: convert(event.locationInWindow, from: nil))
+        let flags = event.modifierFlags
+        let secondary = event.type == .rightMouseDown || flags.contains(.control)
+        super.mouseDown(with: event)
+        guard !secondary, !dragBeganThisClick, row >= 0 else { return }
+        if flags.contains(.command) || flags.contains(.shift) { return }
+        menuProvider?.openFromPrimaryClick(listRow: row)
+    }
 
     var dropTargetRow: Int? {
         didSet {

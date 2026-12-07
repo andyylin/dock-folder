@@ -68,7 +68,11 @@ final class FileListPanelController: NSObject {
     func hide() {
         DockFolderTrace.log("hide")
         listController?.endClickOutsideMonitoring()
+        // An ordered-out panel still belongs to the last Space. Dock activation follows it.
         panel?.orderOut(nil)
+        panel?.contentViewController = nil
+        panel = nil
+        listController = nil
         isVisible = false
     }
 
@@ -93,7 +97,9 @@ final class FileListPanelController: NSObject {
         )
         panel.isFloatingPanel = true
         panel.level = .floating
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+        panel.isReleasedWhenClosed = false
+        // transient pins the panel to the Space where it last appeared, and a later Dock click jumps back there.
+        panel.collectionBehavior = [.canJoinAllSpaces, .moveToActiveSpace, .fullScreenAuxiliary, .ignoresCycle]
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.isMovable = false
@@ -109,17 +115,36 @@ final class FileListPanelController: NSObject {
 
     private func positionPanel(_ panel: NSPanel) {
         let size = listController?.preferredPanelSize ?? FolderViewMode.list.panelSize
-        guard let screen = DockIconLocator.dockScreen() ?? NSScreen.main ?? NSScreen.screens.first else { return }
+        guard let screen = screenForShow() else { return }
         let visible = screen.visibleFrame
         let bottom = DockIconLocator.panelBottom(on: screen)
-        var origin = NSPoint(x: visible.midX - size.width / 2, y: bottom)
-        if let anchor = DockIconLocator.iconAnchor() {
-            origin = NSPoint(x: anchor.x - size.width / 2, y: bottom)
-        }
+        let mouse = NSEvent.mouseLocation
+        let anchorX = panelAnchorX(on: screen, mouse: mouse, visible: visible)
+        var origin = NSPoint(x: anchorX - size.width / 2, y: bottom)
         origin.x = min(max(origin.x, visible.minX + 4), visible.maxX - size.width - 4)
         origin.y = min(max(origin.y, visible.minY + 4), visible.maxY - size.height - 4)
-        DockFolderTrace.log("position mouse=\(NSEvent.mouseLocation) anchor=\(String(describing: DockIconLocator.iconAnchor())) origin=\(origin)")
+        DockFolderTrace.log("position screen=\(screen.localizedName) mouse=\(mouse) origin=\(origin)")
         panel.setFrame(NSRect(origin: origin, size: size), display: true)
+    }
+
+    /// The display under the pointer. The Dock inset screen can be the other monitor.
+    private func screenForShow() -> NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        if let hit = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) {
+            return hit
+        }
+        return DockIconLocator.dockScreen() ?? NSScreen.main ?? NSScreen.screens.first
+    }
+
+    private func panelAnchorX(on screen: NSScreen, mouse: NSPoint, visible: NSRect) -> CGFloat {
+        let strip = DockIconLocator.dockStrip(on: screen).insetBy(dx: 0, dy: -40)
+        if strip.contains(mouse) {
+            return mouse.x
+        }
+        if let icon = DockIconLocator.appKitFrame(appName: "Dock Folder"), screen.frame.intersects(icon) {
+            return icon.midX
+        }
+        return visible.midX
     }
 }
 

@@ -42,6 +42,22 @@ enum FolderViewMode: String {
 
 final class FileGridCollectionView: NSCollectionView {
     weak var menuProvider: FileListViewController?
+    private var dragBeganThisClick = false
+
+    func noteDragBegan() {
+        dragBeganThisClick = true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        dragBeganThisClick = false
+        let index = indexPathForItem(at: convert(event.locationInWindow, from: nil))?.item
+        let flags = event.modifierFlags
+        let secondary = event.type == .rightMouseDown || flags.contains(.control)
+        super.mouseDown(with: event)
+        guard !secondary, !dragBeganThisClick, let index else { return }
+        if flags.contains(.command) || flags.contains(.shift) { return }
+        menuProvider?.openFromPrimaryClick(gridIndex: index)
+    }
 
     var dropTargetIndexPath: IndexPath? {
         didSet {

@@ -22,6 +22,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        let menu = NSMenu()
+        let openItem = menu.addItem(
+            withTitle: "Open in Finder",
+            action: #selector(openRootInFinder),
+            keyEquivalent: ""
+        )
+        openItem.target = self
+        menu.addItem(.separator())
+        let settingsItem = menu.addItem(
+            withTitle: "Settings…",
+            action: #selector(openSettings),
+            keyEquivalent: ""
+        )
+        settingsItem.target = self
+        return menu
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
         if urls.count == 1, let folder = urls.first, folder.hasDirectoryPath {
             store.setRootFolder(folder)
@@ -42,12 +60,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         mainMenu.addItem(appMenuItem)
 
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        let finderItem = appMenu.addItem(withTitle: "Open in Finder", action: #selector(openRootInFinder), keyEquivalent: "")
+        finderItem.target = self
+        let settingsItem = appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
+        settingsItem.target = self
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Dock Folder", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appMenuItem.submenu = appMenu
         NSApp.mainMenu = mainMenu
     }
+
+  @objc private func openRootInFinder() {
+      NSWorkspace.shared.open(store.rootFolderURL)
+  }
 
   @objc private func openSettings() {
         if settingsController == nil {

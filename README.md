@@ -2,7 +2,7 @@
 
 Dock Folder is a small native macOS app that puts one folder on your Dock. Click the icon and a list of that folder’s contents appears just above the Dock. Click the icon again, or click outside the list, and it hides. The list is drawn by the app — not Apple’s Dock stack fan.
 
-The default folder is your **Downloads** folder. You can pick another folder in **Dock Folder → Settings** (⌘,) or by dragging a folder onto the Dock icon. The app remembers your choice.
+The default folder is your **Downloads** folder. You can pick another folder in **Dock Folder → Settings** (⌘,), from the Dock icon’s menu, or by dragging a folder onto the Dock icon. The app remembers your choice. One icon shows one folder.
 
 Right-click or Control-click files in the list for a full shortcut menu: Open, Open With, Quick Look, Show in Finder, Get Info, Rename, Copy, Duplicate, Make Alias, Compress, Share, Tags, Move to Trash, and system Services. Click a file to open it; click a folder to browse inside the list (with a Back control). Return opens the selection.
 
@@ -41,10 +41,16 @@ The app appears in the Dock. Its icon reflects the folder you chose.
 
 After building, drag **Dock Folder.app** from the Xcode Products folder (or **Derived Data**) to the Dock if you want a persistent shortcut separate from the Xcode run. While developing, running from Xcode is usually enough.
 
+## Open the folder in Finder
+
+Right-click or Control-click the Dock icon, then **Open in Finder**. The same item is in the **Dock Folder** menu when the app is in front.
+
 ## Change the folder
 
-- **Settings:** **Dock Folder → Settings…** (⌘,) and click **Choose Folder…**, or **Use Downloads**.
-- **Drag and drop:** Drop a folder onto the Dock Folder icon in the Dock.
+- **Settings:** Right-click the Dock icon and choose **Settings…**, or use **Dock Folder → Settings…** (⌘,). Click **Choose Folder…**, or **Use Downloads**.
+- **Drag and drop:** Drop one folder onto the Dock Folder icon. That switches which folder the icon shows. Anything else dropped on the icon goes into the folder it already shows.
+
+A second Dock icon for a second folder is not supported.
 
 ## Tests
 

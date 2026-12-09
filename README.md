@@ -52,7 +52,7 @@ Right-click or Control-click the Dock icon, then **Open in Finder**. The same it
 
 ## More Dock icons
 
-Right-click the Dock Folder icon (or use the **Dock Folder** menu when the app is in front) and choose **Add Another Folder…**. Pick a folder. Each Dock icon is its own folder. The original icon stays as it was. Extra copies live under `~/Applications/Dock Folders/`. Adding or removing an extra icon makes the Dock blink once while it refreshes. On an extra icon, **Remove This Dock Icon…** deletes only that app copy, not the folder it shows.
+Right-click any Dock Folder icon and choose **Add Another Folder…**. Pick a folder. Each Dock icon is its own folder. The original icon stays as it was. Extra copies live under `~/Applications/Dock Folders/`. Adding or removing an extra icon makes the Dock blink once while it refreshes. On an extra icon, **Remove This Dock Icon…** deletes only that app copy, not the folder it shows.
 
 Dropping one folder onto an icon still changes that icon only.
 

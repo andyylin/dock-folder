@@ -75,17 +75,25 @@ enum DockPersistentAppsUpdater {
         fileLabel: String,
         bundleIdentifier: String
     ) -> [String: Any] {
-        [
-            "tile-data": [
-                "file-data": [
-                    "_CFURLString": urlStringForDock(appURL),
-                    "_CFURLStringType": 15,
-                ],
-                "file-label": fileLabel,
-                "bundle-identifier": bundleIdentifier,
-                "dock-extra": true,
-                "file-type": 41,
+        var tileData: [String: Any] = [
+            "file-data": [
+                "_CFURLString": urlStringForDock(appURL),
+                "_CFURLStringType": 15,
             ],
+            "file-label": fileLabel,
+            "bundle-identifier": bundleIdentifier,
+            "dock-extra": false,
+            "file-type": 41,
+            "is-beta": false,
+            "file-mod-date": 0,
+            "parent-mod-date": 0,
+        ]
+        if let book = try? appURL.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil),
+           !book.isEmpty {
+            tileData["book"] = book
+        }
+        return [
+            "tile-data": tileData,
             "tile-type": "file-tile",
         ]
     }

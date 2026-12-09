@@ -64,7 +64,7 @@ enum DockFolderInstanceFactory {
         let appURL = Bundle.main.bundleURL
         try DockPersistentAppsUpdater.removeAppFromPersistentApps(bundleIdentifier: bundleIdentifier)
         restartDockOnce()
-        try FileManager.default.removeItem(at: appURL)
+        scheduleDeleteAfterQuit(appURL)
         NSApp.terminate(nil)
     }
 
@@ -154,6 +154,15 @@ enum DockFolderInstanceFactory {
                 status: process.terminationStatus
             )
         }
+    }
+
+    private static func scheduleDeleteAfterQuit(_ appURL: URL) {
+        let quoted = "'" + appURL.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", "nohup sh -c \"sleep 2; rm -rf \(quoted)\" >/dev/null 2>&1 &"]
+        try? process.run()
+        process.waitUntilExit()
     }
 
     private static func restartDockOnce() {

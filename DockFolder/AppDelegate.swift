@@ -37,16 +37,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: ""
         )
         settingsItem.target = self
-        if DockFolderInstanceIdentity.isPrimaryInstance {
-            menu.addItem(.separator())
-            let addFolderItem = menu.addItem(
-                withTitle: "Add Another Folder…",
-                action: #selector(addAnotherFolder),
-                keyEquivalent: ""
-            )
-            addFolderItem.target = self
-        } else {
-            menu.addItem(.separator())
+        menu.addItem(.separator())
+        let addFolderItem = menu.addItem(
+            withTitle: "Add Another Folder…",
+            action: #selector(addAnotherFolder),
+            keyEquivalent: ""
+        )
+        addFolderItem.target = self
+        if !DockFolderInstanceIdentity.isPrimaryInstance {
             let removeItem = menu.addItem(
                 withTitle: "Remove This Dock Icon…",
                 action: #selector(removeThisDockIcon),
@@ -81,13 +79,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         finderItem.target = self
         let settingsItem = appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
-        if DockFolderInstanceIdentity.isPrimaryInstance {
-            let addFolderItem = appMenu.addItem(
-                withTitle: "Add Another Folder…",
-                action: #selector(addAnotherFolder),
+        let addFolderItem = appMenu.addItem(
+            withTitle: "Add Another Folder…",
+            action: #selector(addAnotherFolder),
+            keyEquivalent: ""
+        )
+        addFolderItem.target = self
+        if !DockFolderInstanceIdentity.isPrimaryInstance {
+            let removeItem = appMenu.addItem(
+                withTitle: "Remove This Dock Icon…",
+                action: #selector(removeThisDockIcon),
                 keyEquivalent: ""
             )
-            addFolderItem.target = self
+            removeItem.target = self
         }
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Dock Folder", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
@@ -107,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.allowsMultipleSelection = false
         panel.prompt = "Add"
         panel.message = "Choose a folder for the new Dock icon."
+        NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try DockFolderInstanceFactory.createInstance(for: url)
@@ -121,6 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.informativeText = "The folder on disk is not deleted. Only this Dock Folder copy is removed."
         alert.addButton(withTitle: "Remove")
         alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         do {
             try DockFolderInstanceFactory.removeCurrentInstanceAndQuit()

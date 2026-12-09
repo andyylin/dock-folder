@@ -37,6 +37,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             keyEquivalent: ""
         )
         settingsItem.target = self
+        if DockFolderInstanceIdentity.isPrimaryInstance {
+            menu.addItem(.separator())
+            let addFolderItem = menu.addItem(
+                withTitle: "Add Another Folder…",
+                action: #selector(addAnotherFolder),
+                keyEquivalent: ""
+            )
+            addFolderItem.target = self
+        } else {
+            menu.addItem(.separator())
+            let removeItem = menu.addItem(
+                withTitle: "Remove This Dock Icon…",
+                action: #selector(removeThisDockIcon),
+                keyEquivalent: ""
+            )
+            removeItem.target = self
+        }
         return menu
     }
 
@@ -64,15 +81,58 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         finderItem.target = self
         let settingsItem = appMenu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",")
         settingsItem.target = self
+        if DockFolderInstanceIdentity.isPrimaryInstance {
+            let addFolderItem = appMenu.addItem(
+                withTitle: "Add Another Folder…",
+                action: #selector(addAnotherFolder),
+                keyEquivalent: ""
+            )
+            addFolderItem.target = self
+        }
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit Dock Folder", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appMenuItem.submenu = appMenu
         NSApp.mainMenu = mainMenu
     }
 
-  @objc private func openRootInFinder() {
-      NSWorkspace.shared.open(store.rootFolderURL)
-  }
+    @objc private func openRootInFinder() {
+        NSWorkspace.shared.open(store.rootFolderURL)
+    }
+
+    @objc private func addAnotherFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.canCreateDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Add"
+        panel.message = "Choose a folder for the new Dock icon."
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            try DockFolderInstanceFactory.createInstance(for: url)
+        } catch {
+            presentError(error)
+        }
+    }
+
+    @objc private func removeThisDockIcon() {
+        let alert = NSAlert()
+        alert.messageText = "Remove This Dock Icon?"
+        alert.informativeText = "The folder on disk is not deleted. Only this Dock Folder copy is removed."
+        alert.addButton(withTitle: "Remove")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        do {
+            try DockFolderInstanceFactory.removeCurrentInstanceAndQuit()
+        } catch {
+            presentError(error)
+        }
+    }
+
+    private func presentError(_ error: Error) {
+        let alert = NSAlert(error: error)
+        alert.runModal()
+    }
 
   @objc private func openSettings() {
         if settingsController == nil {

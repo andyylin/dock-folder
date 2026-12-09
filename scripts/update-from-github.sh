@@ -17,5 +17,5 @@ git checkout -f -B main origin/main
 bash "$ROOT/scripts/install-mac.sh"
 mkdir -p "$(dirname "$STAMP")"
 printf '%s\n' "$REMOTE" > "$STAMP"
-open -a "Dock Folder"
+open "$HOME/Applications/Dock Folder.app"
 echo "installed $REMOTE"

@@ -20,7 +20,7 @@ cd dock-folder
 bash scripts/install-mac.sh
 ```
 
-That replaces `~/Applications/Dock Folder.app`. It does not add a second Dock icon.
+That replaces `~/Applications/Dock Folder.app`.
 
 Andy's Mac checks this repo every few minutes and installs `main` when it moves. Pull requests do not install until they are merged.
 
@@ -48,9 +48,13 @@ Right-click or Control-click the Dock icon, then **Open in Finder**. The same it
 ## Change the folder
 
 - **Settings:** Right-click the Dock icon and choose **Settings…**, or use **Dock Folder → Settings…** (⌘,). Click **Choose Folder…**, or **Use Downloads**.
-- **Drag and drop:** Drop one folder onto the Dock Folder icon. That switches which folder the icon shows. Anything else dropped on the icon goes into the folder it already shows.
+- **Drag and drop:** Drop one folder onto a Dock Folder icon. That switches which folder that icon shows. Anything else dropped on the icon goes into the folder it already shows.
 
-A second Dock icon for a second folder is not supported.
+## More Dock icons
+
+Right-click any Dock Folder icon and choose **Add Another Folder…**. Pick a folder. Each Dock icon is its own folder. The original icon stays as it was. Extra copies live under `~/Applications/Dock Folders/`. Adding or removing an extra icon makes the Dock blink once while it refreshes. On an extra icon, **Remove This Dock Icon…** deletes only that app copy, not the folder it shows.
+
+Dropping one folder onto an icon still changes that icon only.
 
 ## Tests
 

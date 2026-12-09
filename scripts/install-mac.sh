@@ -50,4 +50,15 @@ print("plist_ok", app)
 PY
 codesign --force --sign - "$APP"
 codesign -v "$APP"
+INSTANCES_DIR="$HOME/Applications/Dock Folders"
+if [[ -d "$INSTANCES_DIR" ]]; then
+  for INSTANCE_APP in "$INSTANCES_DIR"/*.app; do
+    [[ -d "$INSTANCE_APP" ]] || continue
+    mkdir -p "$INSTANCE_APP/Contents/MacOS"
+    cp "$APP/Contents/MacOS/$BIN_NAME" "$INSTANCE_APP/Contents/MacOS/$BIN_NAME"
+    INSTANCE_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$INSTANCE_APP/Contents/Info.plist")"
+    codesign --force --sign - --identifier "$INSTANCE_ID" "$INSTANCE_APP"
+    codesign -v "$INSTANCE_APP"
+  done
+fi
 echo BUILD_OK

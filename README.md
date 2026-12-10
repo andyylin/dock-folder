@@ -2,6 +2,16 @@
 
 Dock Folder is a small native macOS app that puts one folder on your Dock. Click the icon and a list of that folder’s contents appears just above the Dock. Click the icon again, or click outside the list, and it hides. The list is drawn by the app — not Apple’s Dock stack fan.
 
+## Screenshots
+
+These use a sample folder named Sample. They are not a real file list.
+
+![List](docs/screenshots/list.png)
+
+![Icons](docs/screenshots/icons.png)
+
+![Thumbnails](docs/screenshots/thumbnails.png)
+
 The default folder is your **Downloads** folder. You can pick another folder in **Dock Folder → Settings** (⌘,), from the Dock icon’s menu, or by dragging a folder onto the Dock icon. The app remembers your choice. One icon shows one folder.
 
 Right-click or Control-click files in the list for a full shortcut menu: Open, Open With, Quick Look, Show in Finder, Get Info, Rename, Copy, Duplicate, Make Alias, Compress, Share, Tags, Move to Trash, and system Services. Click a file to open it; click a folder to browse inside the list (with a Back control). Return opens the selection.

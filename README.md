@@ -4,7 +4,7 @@ Dock Folder is a small native macOS app that puts one folder on your Dock. Click
 
 ## Screenshots
 
-These use a sample folder named Sample. They are not a real file list.
+Click the Dock icon and the window opens just above it. These use a sample folder named Sample. They are not a real file list.
 
 ![List](docs/screenshots/list.png)
 
